@@ -1,0 +1,22 @@
+.slot {
+  position: absolute;
+  z-index: 3;
+  display: block;
+  width: clamp(120px, 13vw, 176px);
+  opacity: var(--i);
+  transform: translateY(calc((1 - var(--i)) * -70px))
+    rotate(calc(var(--tilt) + (1 - var(--i)) * 16deg));
+  pointer-events: none;
+}
+
+.note {
+  display: block;
+  padding: 16px 14px 20px;
+  background: var(--postit);
+  box-shadow: 0 1px 0 rgb(16 25 74 / 10%), 0 14px 22px -10px rgb(16 25 74 / 35%);
+  color: var(--ink);
+  font-family: var(--font-hand);
+  font-size: clamp(19px, 1.7vw, 25px);
+  font-weight: 700;
+  line-height: 1.05;
+}

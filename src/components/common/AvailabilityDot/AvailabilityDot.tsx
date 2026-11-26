@@ -6,7 +6,7 @@ interface AvailabilityDotProps {
 }
 
 /** Small dot with an outward pulse ring, used to signal "available now". */
-export function AvailabilityDot({ size = 10, color = "#9bb515" }: AvailabilityDotProps) {
+export function AvailabilityDot({ size = 10, color = "var(--coral)" }: AvailabilityDotProps) {
   const style = { width: size, height: size, background: color };
 
   return (

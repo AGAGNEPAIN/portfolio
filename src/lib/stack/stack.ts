@@ -1,40 +1,38 @@
 import type { SkillLevel, StackGroup, StackGroupKey } from "../../i18n/types";
 
-export interface StackTileInfo {
-  idx: string;
+export interface StackItemInfo {
   name: string;
   levelLabel: string;
-  widthPct: number;
-  color: string;
-  categoryLabel: string;
+  /** Filled segments of the 3-step level meter. */
+  steps: number;
 }
 
-const TILE_COLORS = ["#9bb515", "#5fa98a", "#c9a24b", "#efead8"];
+export interface StackGroupInfo {
+  key: StackGroupKey;
+  label: string;
+  items: StackItemInfo[];
+}
 
-export const LEVEL_WIDTH: Record<SkillLevel, number> = {
-  expert: 100,
-  advanced: 75,
-  solid: 55,
+export const LEVEL_STEPS: Record<SkillLevel, number> = {
+  expert: 3,
+  advanced: 2,
+  solid: 1,
 };
 
-export function getStackTiles(
+export const LEVEL_STEP_COUNT = 3;
+
+export function getStackGroups(
   groups: StackGroup[],
   groupLabels: Record<StackGroupKey, string>,
   levelLabels: Record<SkillLevel, string>,
-): StackTileInfo[] {
-  const tiles: StackTileInfo[] = [];
-  groups.forEach((group, groupIndex) => {
-    const color = TILE_COLORS[groupIndex % TILE_COLORS.length];
-    for (const item of group.items) {
-      tiles.push({
-        idx: String(tiles.length + 1).padStart(2, "0"),
-        name: item.name,
-        levelLabel: levelLabels[item.level],
-        widthPct: LEVEL_WIDTH[item.level],
-        color,
-        categoryLabel: groupLabels[group.key],
-      });
-    }
-  });
-  return tiles;
+): StackGroupInfo[] {
+  return groups.map((group) => ({
+    key: group.key,
+    label: groupLabels[group.key],
+    items: group.items.map((item) => ({
+      name: item.name,
+      levelLabel: levelLabels[item.level],
+      steps: LEVEL_STEPS[item.level],
+    })),
+  }));
 }

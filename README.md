@@ -19,7 +19,9 @@ It is optimized for readability, mobile responsiveness, and fast loading.
 - Vite
 - Preact
 - TypeScript
-- CSS
+- CSS Modules
+- GSAP (ScrollTrigger, Draggable, Inertia) and Lenis
+- WebGL (hand-written shader for the portrait)
 - Vitest
 
 ## Project Structure
@@ -30,8 +32,11 @@ It is optimized for readability, mobile responsiveness, and fast loading.
 ├── src/
 │   ├── assets/
 │   ├── components/
-│   ├── data/
 │   ├── hooks/
+│   ├── i18n/        # all text content (FR / EN)
+│   ├── lib/
+│   ├── motion/      # intro sequence, smooth scroll, ship-on-scroll, scroll velocity, magnets, dot field
+│   ├── stage/       # the idea / mockup / prod stage engine
 │   ├── styles/
 │   ├── App.tsx
 │   ├── main.tsx
@@ -45,6 +50,17 @@ It is optimized for readability, mobile responsiveness, and fast loading.
 ├── README.md
 └── LICENSE
 ```
+
+## The build stages
+
+The site shows itself being built: it opens as an idea (sketches and sticky notes),
+becomes a grey mockup, then ships to the finished page. The control at the bottom
+of the screen lets visitors drag between the three stages, and each section ships
+as it scrolls into view.
+
+One number drives all of it: `--stage` (0 idea, 1 mockup, 2 prod), a CSS variable set by
+`src/stage/stageStore.ts`. `src/styles/stage.css` derives every stage-aware style from it.
+The real content is always in the DOM; the earlier stages are only paint.
 
 ## Features
 

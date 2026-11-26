@@ -1,3 +1,5 @@
+import type { StageStop } from "../stage/stage";
+
 export type Lang = "fr" | "en";
 
 export type SkillLevel = "expert" | "advanced" | "solid";
@@ -29,6 +31,23 @@ export interface Experience {
   points: ExperiencePoint[];
 }
 
+/** Handwritten annotations shown only at the "idea" stage of the build. */
+export interface SketchNotes {
+  name: string;
+  portrait: string;
+  pitch: string;
+  facts: string;
+  tech: string;
+  experience: string;
+  stack: string;
+  contact: string;
+  postHero: string;
+  postHeroBis: string;
+  postExperiences: string;
+  postStack: string;
+  postContact: string;
+}
+
 export interface Translation {
   heroRole: string;
   heroTag: string;
@@ -36,7 +55,6 @@ export interface Translation {
   heroSince: string;
   heroLangs: string;
   heroPitch: string;
-  loadingLabel: string;
   expTitle: string;
   stackTitle: string;
   contactLabel: string;
@@ -49,6 +67,12 @@ export interface Translation {
   copiedLabel: string;
   localLabel: string;
   footerNote: string;
+  navContact: string;
+  navTop: string;
+  stageAria: string;
+  stageHint: string;
+  stageLabels: Record<StageStop, string>;
+  notes: SketchNotes;
   groupLabels: Record<StackGroupKey, string>;
   levelLabels: Record<SkillLevel, string>;
   experiences: Experience[];

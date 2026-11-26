@@ -1,0 +1,200 @@
+/*
+ * The "stage" system. Every stage-aware element derives two 0..1 factors from
+ * the global --stage (0 idea, 1 mockup, 2 prod), capped by its section's own
+ * --local (driven by scroll) and offset by --o so elements ship in a cascade:
+ *   --i  how much "idea" is left   (1 at stage 0, 0 from stage 1)
+ *   --p  how much "prod" is there  (0 until stage 1, 1 at stage 2)
+ * The real content is always in the DOM; the earlier stages are only paint.
+ */
+:root,
+[data-ship],
+[data-t],
+[data-b],
+[data-o] {
+  --s: min(var(--stage), var(--local, 2));
+  --i: clamp(0, calc(1 - (var(--s) - var(--o, 0)) * 2), 1);
+  --p: clamp(0, calc((var(--s) - 1 - var(--o, 0)) * 2), 1);
+  --w: calc((1 - var(--p)) * (1 - var(--p)) * (1 - var(--i)));
+  /* 0 at rest (mockup or prod), 1 halfway through shipping: drives transient motion. */
+  --bump: calc(4 * var(--p) * (1 - var(--p)));
+  --wire-now: color-mix(in srgb, var(--wire) calc((1 - var(--i)) * 100%), transparent);
+}
+
+/* Text: grey bars in the mockup, real ink in prod. */
+[data-t] {
+  color: color-mix(in srgb, var(--tc, var(--ink)) calc(var(--p) * 100%), transparent);
+  background-color: color-mix(in srgb, var(--wire) calc(var(--w) * 100%), transparent);
+  border-radius: 0.18em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/*
+ * Big type ships like a split-flap board: each letter's mockup bar folds flat,
+ * then opens again as ink. `--dy` lets a component nudge the bar onto its caps.
+ */
+[data-l] {
+  --on: clamp(0, calc((var(--p) - 0.5) * 1000), 1);
+  display: inline-block;
+  color: color-mix(in srgb, var(--tc, var(--ink)) calc(var(--on) * 100%), transparent);
+  background-color: color-mix(
+    in srgb,
+    var(--wire) calc((1 - var(--on)) * (1 - var(--i)) * 100%),
+    transparent
+  );
+  transform: translateY(var(--dy, 0)) scaleY(calc(1 - var(--bump)));
+}
+
+/* Elastic titles: letters stretch up from the baseline toward the pointer (--lift, 0..1). */
+[data-elastic] {
+  scale: 1 calc(1 + var(--lift, 0) * 0.16);
+  transform-origin: 50% 90%;
+}
+
+/* Running text inks word by word, each word hopping as it lands. */
+[data-w] {
+  display: inline-block;
+  line-height: 1;
+  transform: translateY(calc(var(--bump) * -0.24em));
+}
+
+/* Keeps the letters of one word on the same line. */
+[data-letters] {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* `--vel` (-1..1) is the smoothed scroll velocity, written by motion.ts. */
+[data-vel="skew"] {
+  transform: skewX(calc(var(--vel, 0) * -7deg));
+  transform-origin: left bottom;
+  /* Own layer: leaning costs a transform, not a repaint of the type. */
+  will-change: transform;
+}
+
+/* Sketch zone: hand-drawn outline + handwritten note, idea stage only. */
+[data-b] {
+  position: relative;
+}
+
+[data-b]::before {
+  content: "";
+  position: absolute;
+  inset: -10px -12px;
+  border: 2.5px solid var(--ink);
+  border-radius: 10px 14px 9px 16px;
+  filter: url(#rough);
+  opacity: calc(var(--i) * 0.8);
+  clip-path: inset(-20px calc((1 - var(--draw, 1)) * 100%) -20px -20px);
+  pointer-events: none;
+}
+
+[data-b]::after {
+  content: attr(data-b);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max-content;
+  max-width: 92%;
+  /* Room for the script face's overhanging strokes: Safari clips ink outside the box. */
+  padding: 0.1em 0.3em;
+  transform: translate(-50%, -50%) rotate(-2deg);
+  color: var(--ink);
+  font-family: var(--font-hand);
+  font-size: var(--note-size, clamp(22px, 2.4vw, 40px));
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  text-align: center;
+  text-transform: none;
+  opacity: calc(var(--i) * var(--draw, 1));
+  pointer-events: none;
+}
+
+/*
+ * "Line boil": at the idea stop the pencil outlines twitch a few times a
+ * second, like hand-drawn animation. The filtered outline is kept on its own
+ * layer and only nudged, so the (costly) pencil filter is not recomputed.
+ */
+:root[data-stop="0"] [data-b]::before {
+  will-change: transform, opacity;
+  animation: line-boil 0.52s steps(1) infinite;
+}
+
+@keyframes line-boil {
+  25% {
+    transform: translate(0.7px, -0.6px) rotate(0.14deg);
+  }
+  50% {
+    transform: translate(-0.6px, 0.7px) rotate(-0.12deg) scale(1.003);
+  }
+  75% {
+    transform: translate(0.5px, 0.6px) rotate(0.08deg) scale(0.998);
+  }
+}
+
+/* Bigger zones: note pinned top-left, a few scribbled lines standing in for the content. */
+[data-b][data-lines]::before {
+  background: repeating-linear-gradient(
+      to bottom,
+      transparent 0 22px,
+      rgb(16 25 74 / 55%) 22px 24.5px
+    )
+    no-repeat left 36px top 78px / min(62%, 560px) 100px;
+}
+
+[data-b][data-lines]::after {
+  top: calc(30px - 0.1em);
+  left: calc(36px - 0.3em);
+  max-width: calc(100% - 72px);
+  transform: rotate(-2deg);
+  transform-origin: left;
+  text-align: left;
+}
+
+/* Until the opening sequence takes over, keep the hero sketch undrawn. */
+:root:not([data-ready]) #top [data-b] {
+  --draw: 0;
+}
+
+:root:not([data-ready]) [data-postit] {
+  visibility: hidden;
+}
+
+/*
+ * Before prod the real text is there but unpainted: selecting it would reveal
+ * it through the selection highlight (and dragging is for drawing or scrubbing).
+ */
+:root[data-stop="0"] main,
+:root[data-stop="1"] main {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Only at the idea stage can a sticky note be grabbed and thrown. */
+:root[data-stop="0"] [data-postit] {
+  pointer-events: auto;
+  touch-action: none;
+}
+
+/* ...and until someone does, it flutters like paper stuck by one edge. */
+:root[data-stop="0"] [data-postit] {
+  transform-origin: 50% 0;
+  animation: postit-sway 3.2s ease-in-out calc(var(--o, 0) * -9s) infinite alternate;
+}
+
+@keyframes postit-sway {
+  from {
+    rotate: -2deg;
+  }
+  to {
+    rotate: 2.4deg;
+    translate: 0 -3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-b]::before {
+    filter: none;
+  }
+}

@@ -1,15 +1,102 @@
 @import "./tokens.css";
+@import "./stage.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
 html {
-  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  background: var(--color-bg);
-  color: var(--color-fg);
-  font-family: var(--font-display);
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Paper + dot grid under everything, visible only at the idea stage. */
+.paper {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--paper);
+  background-image: radial-gradient(rgb(16 25 74 / 22%) 1.2px, transparent 1.3px);
+  background-size: 26px 26px;
+  opacity: clamp(0, calc(1 - var(--stage) * 1.6), 1);
+  pointer-events: none;
+}
+
+/*
+ * Scan line: while the whole page changes stage (opening sequence, scrubber),
+ * a line runs down the screen along the front of the cascade: pencil-coloured
+ * from idea to mockup, coral from mockup to prod. Follows --stage both ways.
+ */
+.stage-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.stage-fx::after {
+  --to-mock: clamp(0, calc((var(--stage) - 0.15) / 0.7), 1);
+  --to-prod: clamp(0, calc((var(--stage) - 1.15) / 0.7), 1);
+  --late: clamp(0, calc((var(--stage) - 1) * 1000), 1);
+  --scan: calc(var(--to-mock) * (1 - var(--late)) + var(--to-prod) * var(--late));
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: 0;
+  left: 0;
+  height: 3px;
+  background: color-mix(in srgb, var(--coral) calc(var(--late) * 100%), var(--ink));
+  box-shadow: 0 0 26px 5px
+    color-mix(in srgb, var(--coral) calc(var(--late) * 55%), rgb(16 25 74 / 25%));
+  opacity: min(1, calc(9 * var(--scan) * (1 - var(--scan))));
+  transform: translateY(calc(var(--scan) * 100vh));
+  pointer-events: none;
+}
+
+/* Mockup stop: a light sweeps over the grey placeholders, like a loading skeleton. */
+:root[data-stop="1"] .stage-fx::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45vw;
+  background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 60%) 50%, transparent 80%);
+  opacity: min(
+    clamp(0, calc((var(--stage) - 0.75) * 5), 1),
+    clamp(0, calc((1.25 - var(--stage)) * 5), 1)
+  );
+  animation: skeleton-sweep 2.1s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes skeleton-sweep {
+  from {
+    transform: translateX(-50vw);
+  }
+  to {
+    transform: translateX(105vw);
+  }
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
 }
 
 a {
@@ -17,18 +104,44 @@ a {
   text-decoration: none;
 }
 
-a:hover {
-  opacity: 0.85;
+button {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* The custom cursor (StageCursor) replaces the native one on mouse-like pointers. */
+:root[data-cursor],
+:root[data-cursor] * {
+  cursor: none !important;
+}
+
+/* Magnetic controls: offset written by motion/magnet.ts. */
+[data-magnet] {
+  translate: var(--mgx, 0) var(--mgy, 0);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 ::selection {
-  background: var(--color-fg);
-  color: var(--color-bg);
+  background: var(--coral);
+  color: var(--white);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+  .stage-fx {
+    display: none;
   }
 
   *,

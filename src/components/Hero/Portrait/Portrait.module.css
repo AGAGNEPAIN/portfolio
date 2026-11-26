@@ -1,0 +1,87 @@
+.portrait {
+  position: relative;
+  width: clamp(150px, 21vw, 340px);
+  margin: 0;
+  aspect-ratio: 1106 / 1402;
+  /* Rises faster than the page as the hero scrolls away. */
+  transform: translateY(calc(var(--out, 0) * -9vh)) rotate(calc(var(--out, 0) * 7deg));
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  background: var(--coral);
+  opacity: var(--p);
+  transform: translate(calc(var(--p) * -16px), calc(var(--p) * 16px)) rotate(calc(var(--p) * -5deg));
+  animation: backdropIdle 5.5s ease-in-out infinite alternate;
+}
+
+/* The coral card never sits quite still behind the photo. */
+@keyframes backdropIdle {
+  from {
+    rotate: -1.2deg;
+  }
+  to {
+    rotate: 1.6deg;
+    translate: -3px 2px;
+  }
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  transform: perspective(900px) rotate(calc(var(--p) * 2.5deg))
+    rotateY(calc(var(--p) * var(--mx, 0) * 9deg)) rotateX(calc(var(--p) * var(--my, 0) * -7deg));
+}
+
+.placeholder {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--wire);
+  border-radius: inherit;
+  background: linear-gradient(
+      to top right,
+      transparent calc(50% - 1px),
+      var(--wire) calc(50% - 1px),
+      var(--wire) calc(50% + 1px),
+      transparent calc(50% + 1px)
+    ),
+    linear-gradient(
+      to bottom right,
+      transparent calc(50% - 1px),
+      var(--wire) calc(50% - 1px),
+      var(--wire) calc(50% + 1px),
+      transparent calc(50% + 1px)
+    ), var(--wire-bg);
+  opacity: var(--w);
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: var(--p);
+  transform: scale(calc(1.2 - var(--p) * 0.12))
+    translate(calc(var(--mx, 0) * -2.5%), calc(var(--my, 0) * -2%));
+}
+
+/* WebGL took over: the <img> stays for assistive tech, the canvas does the painting. */
+.photoBehind {
+  visibility: hidden;
+}
+
+.canvasOff {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .backdrop,
+  .frame {
+    border-radius: 14px;
+  }
+}

@@ -1,0 +1,116 @@
+.dock {
+  position: fixed;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 60;
+  transform: translateX(-50%);
+}
+
+.track {
+  position: relative;
+  display: block;
+  width: min(360px, calc(100vw - 32px));
+  height: 52px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--white);
+  box-shadow: 0 14px 34px -12px rgb(16 25 74 / 45%);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.track:active {
+  cursor: grabbing;
+}
+
+.track:focus-visible {
+  border-radius: 999px;
+}
+
+/* A ring leaves the control each time the page lands on a stage. */
+.pulse {
+  position: absolute;
+  inset: -2px;
+  border: 2px solid var(--coral);
+  border-radius: 999px;
+  opacity: 0;
+  animation: stagePulse 0.9s var(--ease-out-quint);
+  pointer-events: none;
+}
+
+@keyframes stagePulse {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.18, 1.7);
+  }
+}
+
+.layer {
+  position: absolute;
+  inset: 3px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* The thumb is this ink layer, clipped to one third and slid by --stage. */
+.active {
+  --x: calc(var(--stage) / 2 * 66.6667%);
+  background: var(--ink);
+  color: var(--white);
+  clip-path: inset(0 calc(66.6667% - var(--x)) 0 var(--x) round 999px);
+}
+
+.hint {
+  position: absolute;
+  right: calc(100% - 4px);
+  bottom: 36px;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  width: max-content;
+  color: var(--ink);
+  font-family: var(--font-hand);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+  transform: rotate(-6deg);
+  opacity: clamp(0, calc(var(--stage) * 4 - 7), 1);
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+
+.hintGone {
+  opacity: 0;
+}
+
+.hintArrow {
+  width: 40px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: translateY(14px);
+}
+
+@media (max-width: 768px) {
+  .hint {
+    display: none;
+  }
+}

@@ -12,7 +12,8 @@ export const SOCIAL_LINKS = {
 
 export const COORDINATES = "44.8378°N / 0.5792°W";
 
-export const TECH_MARQUEE_ITEMS = [
+/** Headline technologies, set in large type between the hero and the experiences. */
+export const TECH_HIGHLIGHTS = [
   "TypeScript",
   "React / Next.js",
   "PHP / Symfony",

@@ -1,54 +1,89 @@
 .section {
+  --tc: var(--white);
   position: relative;
-  background: #efead8;
-  color: #0b3b2c;
-  /* Bottom padding is intentionally much smaller than the top's 14vh: Contact
-     already opens with its own 16vh top padding, so matching that here would
-     double the gap and push the sticky header's native release point far
-     ahead of where Contact actually starts. But the tiles have their own
-     solid background (unlike Experiences' plain-text rows), so *zero* bottom
-     padding leaves the last row looking cut off flush against Contact —
-     still needs a small cushion of its own. */
-  padding: 14vh 4vw 6vh;
-  /* clip-path is set inline, driven by useScrollEntryProgress — see StackSection.tsx */
-  will-change: clip-path;
+  isolation: isolate;
+  padding: clamp(72px, 14vh, 160px) var(--gutter) clamp(72px, 14vh, 150px);
 }
 
-.header {
-  position: sticky;
-  top: 44px;
-  z-index: 2;
-  background: #efead8;
-  padding: 14px min(150px, 18vw) 18px 0;
-  margin: 0 0 40px;
-  border-bottom: 1px solid rgba(11, 59, 44, 0.4);
-  transition: padding 0.3s var(--ease-out-quint), margin 0.3s var(--ease-out-quint);
+/* Dark block: sketch paper at the idea stage, grey in the mockup, ink in prod. */
+.surface {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--ink) calc(var(--p) * 100%), var(--wire-bg));
+  opacity: calc(1 - var(--i));
+  clip-path: inset(0 0 0 0 round calc((1 - var(--p)) * 40px));
+  transform: scale(calc(0.94 + var(--p) * 0.06));
 }
 
-.header.stuck {
-  margin: 0 -4vw 40px;
-  padding: 14px min(150px, 18vw) 12px 4vw;
+/* Living dot grid (motion/dotField.ts), only once the block is inked. */
+.dots {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: var(--p);
 }
 
 .title {
-  margin: 0;
-  font-family: var(--font-display);
+  font-size: clamp(40px, 6.4vw, 104px);
   font-weight: 800;
-  font-stretch: 125%;
-  text-transform: uppercase;
-  letter-spacing: -0.03em;
-  font-size: clamp(26px, 3.2vw, 44px);
-  line-height: 1;
-  transform-origin: left center;
-  transition: transform 0.7s var(--ease-out-quint);
+  font-stretch: 75%;
+  line-height: 0.95;
+  letter-spacing: -0.018em;
 }
 
-.header.stuck .title {
-  transform: scale(0.66);
+.title [data-t] {
+  display: inline-block;
+  line-height: 0.85;
 }
 
-.grid {
+.groups {
+  margin-top: clamp(36px, 7vh, 80px);
+}
+
+.group {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 14px;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  gap: 4vw;
+  padding: clamp(20px, 3.5vh, 34px) 0;
+  border-top: 1.5px solid color-mix(in srgb, var(--white) calc(var(--p) * 28%), var(--wire-now));
+}
+
+.groupLabel {
+  margin: 0;
+  font-size: clamp(22px, 2.3vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  perspective: 900px;
+}
+
+.post {
+  top: clamp(60px, 11vh, 130px);
+  right: 14%;
+}
+
+@media (max-width: 768px) {
+  .group {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .post {
+    right: 6%;
+  }
 }

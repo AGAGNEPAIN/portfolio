@@ -1,6 +1,19 @@
 import { describe, expect, it } from "vitest";
-import type { StackGroup } from "../../i18n/types";
-import { getStackTiles } from "./stack";
+import type { SkillLevel, StackGroup, StackGroupKey } from "../../i18n/types";
+import { LEVEL_STEPS, LEVEL_STEP_COUNT, getStackGroups } from "./stack";
+
+const groupLabels: Record<StackGroupKey, string> = {
+  frontend: "Frontend",
+  backend: "Backend",
+  monitoring: "Monitoring",
+  ai: "IA",
+};
+
+const levelLabels: Record<SkillLevel, string> = {
+  expert: "Expert",
+  advanced: "Avancé",
+  solid: "Solide",
+};
 
 const groups: StackGroup[] = [
   {
@@ -10,41 +23,35 @@ const groups: StackGroup[] = [
       { name: "Vue", level: "advanced" },
     ],
   },
-  {
-    key: "backend",
-    items: [{ name: "Docker", level: "solid" }],
-  },
+  { key: "backend", items: [{ name: "GCP", level: "solid" }] },
 ];
 
-const groupLabels = {
-  frontend: "Frontend",
-  backend: "Backend",
-  monitoring: "Monitoring",
-  ai: "AI",
-};
-const levelLabels = { expert: "Expert", advanced: "Advanced", solid: "Solid" };
-
-describe("getStackTiles", () => {
-  it("flattens groups into indexed tiles", () => {
-    const tiles = getStackTiles(groups, groupLabels, levelLabels);
-    expect(tiles).toHaveLength(3);
-    expect(tiles.map((t) => t.idx)).toEqual(["01", "02", "03"]);
+describe("getStackGroups", () => {
+  it("keeps group order and resolves group labels", () => {
+    const result = getStackGroups(groups, groupLabels, levelLabels);
+    expect(result.map((g) => [g.key, g.label])).toEqual([
+      ["frontend", "Frontend"],
+      ["backend", "Backend"],
+    ]);
   });
 
-  it("resolves level label and width per item", () => {
-    const [ts] = getStackTiles(groups, groupLabels, levelLabels);
-    expect(ts.levelLabel).toBe("Expert");
-    expect(ts.widthPct).toBe(100);
+  it("resolves the level label and meter steps per item", () => {
+    const [frontend, backend] = getStackGroups(groups, groupLabels, levelLabels);
+    expect(frontend.items).toEqual([
+      { name: "TypeScript", levelLabel: "Expert", steps: 3 },
+      { name: "Vue", levelLabel: "Avancé", steps: 2 },
+    ]);
+    expect(backend.items[0]).toEqual({ name: "GCP", levelLabel: "Solide", steps: 1 });
   });
 
-  it("assigns a distinct color per group and carries the group label", () => {
-    const tiles = getStackTiles(groups, groupLabels, levelLabels);
-    expect(tiles[0].categoryLabel).toBe("Frontend");
-    expect(tiles[2].categoryLabel).toBe("Backend");
-    expect(tiles[0].color).not.toBe(tiles[2].color);
+  it("never asks for more steps than the meter has", () => {
+    for (const steps of Object.values(LEVEL_STEPS)) {
+      expect(steps).toBeGreaterThan(0);
+      expect(steps).toBeLessThanOrEqual(LEVEL_STEP_COUNT);
+    }
   });
 
   it("returns an empty array for no groups", () => {
-    expect(getStackTiles([], groupLabels, levelLabels)).toEqual([]);
+    expect(getStackGroups([], groupLabels, levelLabels)).toEqual([]);
   });
 });

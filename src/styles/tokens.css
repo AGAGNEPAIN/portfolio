@@ -1,28 +1,47 @@
+/*
+ * Scroll-driven numbers are written every frame. Registered as non-inherited
+ * so a write restyles only the element that carries it, not its whole subtree.
+ * Browsers without @property still work: every use keeps a `, 0` fallback.
+ */
+@property --vel {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --out {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
 :root {
-  --color-racing-green: #0b3b2c;
-  --color-cream: #efead8;
-  --color-lime: #9bb515;
-  --color-lime-bright: #c6f654;
+  --white: #ffffff;
+  --ink: #10194a;
+  --coral: #ff4f3a;
+  --postit: #ffd84d;
+  --wire: #c9cedb;
+  --wire-bg: #f1f2f6;
+  --paper: #fbfaf6;
 
-  --color-bg: var(--color-racing-green);
-  --color-fg: var(--color-cream);
-  --color-accent: var(--color-lime);
+  --ink-70: rgb(16 25 74 / 70%);
+  --ink-55: rgb(16 25 74 / 55%);
+  --ink-12: rgb(16 25 74 / 12%);
 
-  --color-fg-muted-90: rgb(239 234 216 / 90%);
-  --color-fg-muted-85: rgb(239 234 216 / 85%);
-  --color-fg-muted-72: rgb(239 234 216 / 72%);
-  --color-fg-muted-65: rgb(239 234 216 / 65%);
-  --color-fg-muted-35: rgb(239 234 216 / 35%);
-  --color-fg-muted-18: rgb(239 234 216 / 18%);
+  --font-sans: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --font-hand: "Caveat", "Bradley Hand", cursive;
 
-  --border-subtle: rgb(239 234 216 / 35%);
-
-  --font-display: "Archivo", sans-serif;
-  --font-mono: "IBM Plex Mono", monospace;
-  --font-serif-italic: "Instrument Serif", serif;
-
-  --breakpoint-mobile: 768px;
+  --gutter: clamp(20px, 4vw, 64px);
 
   --ease-out-quint: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* 0 = idea, 1 = mockup, 2 = prod. Driven by src/stage/stageStore.ts. */
+  --stage: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --stage: 2;
+  }
 }

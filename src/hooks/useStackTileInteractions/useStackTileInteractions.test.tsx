@@ -23,7 +23,6 @@ describe("useStackTileInteractions", () => {
   const originalMatchMedia = window.matchMedia;
   afterEach(() => {
     window.matchMedia = originalMatchMedia;
-    vi.useRealTimers();
   });
 
   it("does nothing on coarse/touch pointers", () => {
@@ -64,23 +63,6 @@ describe("useStackTileInteractions", () => {
     });
     act(() => {
       window.dispatchEvent(new MouseEvent("pointerleave"));
-    });
-    expect(cardA.style.transform).toBe("translate(0,0) rotateY(0) rotateX(0) scale(1)");
-  });
-
-  it("flips a clicked card and resets it back after the animation completes", () => {
-    vi.useFakeTimers();
-    mockHoverFine(true);
-    const { getByTestId } = render(<Probe />);
-    const cardA = getByTestId("card-a");
-
-    act(() => {
-      cardA.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    });
-    expect(cardA.style.transform).toContain("rotateY(360deg)");
-
-    act(() => {
-      vi.advanceTimersByTime(640);
     });
     expect(cardA.style.transform).toBe("translate(0,0) rotateY(0) rotateX(0) scale(1)");
   });

@@ -1,56 +1,74 @@
 .button {
-  all: unset;
-  box-sizing: border-box;
-  cursor: pointer;
   display: flex;
-  flex-direction: row;
-  width: 100%;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
-  border: 1px solid rgba(239, 234, 216, 0.4);
-  border-radius: 16px;
-  padding: clamp(20px, 3vw, 34px) clamp(18px, 3vw, 32px);
-  font-family: var(--font-display);
-  color: var(--color-fg);
-  transition: background 0.2s var(--ease-out-quint), color 0.2s var(--ease-out-quint);
-}
-
-.button:hover {
-  background: var(--color-fg);
-  color: var(--color-bg);
+  justify-content: space-between;
+  gap: 8px 24px;
+  width: 100%;
+  padding: clamp(18px, 2.6vw, 36px) clamp(20px, 3vw, 44px);
+  border: none;
+  border-radius: clamp(18px, 2.4vw, 34px);
+  background: color-mix(in srgb, var(--ink) calc(var(--p) * 100%), var(--wire-now));
+  color: color-mix(in srgb, var(--white) calc(var(--p) * 100%), transparent);
+  text-align: left;
+  cursor: pointer;
+  transform: scale(calc(1 - var(--bump) * 0.05)) rotate(calc(var(--bump) * -1.6deg));
+  transition: box-shadow 0.4s;
 }
 
 .email {
-  font-weight: 650;
-  font-stretch: 110%;
-  font-size: clamp(19px, 3.2vw, 46px);
+  font-size: clamp(21px, 5.2vw, 84px);
+  font-weight: 700;
+  font-stretch: 75%;
+  line-height: 1;
+  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 
 .copyCluster {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  flex-shrink: 0;
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 13px;
+  font-size: clamp(15px, 1.3vw, 20px);
+  font-weight: 700;
 }
 
 .copyLabel {
-  white-space: nowrap;
+  min-width: 4.5em;
+  text-align: right;
+}
+
+.char {
+  display: inline-block;
+}
+
+@keyframes emailHop {
+  35% {
+    transform: translateY(-0.2em) rotate(-4deg);
+  }
+  70% {
+    transform: translateY(0.04em);
+  }
+}
+
+@media (hover: hover) {
+  .button:hover {
+    box-shadow: 0 26px 40px -22px rgb(16 25 74 / 70%);
+  }
+
+  /* A wave runs through the address when the pointer lands on the button. */
+  .button:hover .char {
+    animation: emailHop 0.55s var(--ease-out-quint) calc(var(--n) * 18ms) both;
+  }
+}
+
+.button:active {
+  scale: 0.985;
 }
 
 @media (max-width: 768px) {
-  .button {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 18px;
-  }
-
-  .email {
-    font-size: clamp(16px, 5.4vw, 26px);
+  .copyLabel {
+    min-width: 0;
+    text-align: left;
   }
 }

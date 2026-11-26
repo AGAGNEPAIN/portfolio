@@ -1,105 +1,50 @@
-import { render, screen } from "@testing-library/preact";
-import { act } from "preact/test-utils";
+import { screen } from "@testing-library/preact";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
-import navStyles from "./components/Nav/Nav/Nav.module.css";
-import agMarkStyles from "./components/icons/AgMark/AgMark.module.css";
-import { LanguageProvider } from "./i18n/LanguageContext";
+import { initScrollMotion, playIntro } from "./motion/motion";
+import { renderWithLang } from "./test/renderWithLang";
+
+vi.mock("./motion/motion", () => ({
+  initScrollMotion: vi.fn(() => () => {}),
+  playIntro: vi.fn(() => () => {}),
+  jumpToStage: vi.fn(),
+  tweenToStage: vi.fn(),
+}));
 
 describe("App", () => {
   beforeEach(() => {
+    localStorage.clear();
+    vi.mocked(initScrollMotion).mockClear();
+    vi.mocked(playIntro).mockClear();
+  });
+
+  it("renders every section, in order, with its anchor id", () => {
+    const { container } = renderWithLang(<App />);
+    const ids = Array.from(container.querySelectorAll("main > [id]")).map((el) => el.id);
+    expect(ids).toEqual(["top", "experiences", "stack", "contact"]);
+  });
+
+  it("renders the name, the nav and the stage scrubber", () => {
+    renderWithLang(<App />);
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Antoine Gagnepain." }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("navigation")).toBeInTheDocument();
+    expect(screen.getByRole("slider")).toBeInTheDocument();
+  });
+
+  it("starts scroll motion on mount and the intro once fonts time out", () => {
     vi.useFakeTimers();
-    window.IntersectionObserver = class {
-      observe() {}
-      disconnect() {}
-      unobserve() {}
-    } as unknown as typeof IntersectionObserver;
-    window.matchMedia = vi.fn().mockReturnValue({
-      matches: false,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-    }) as unknown as typeof window.matchMedia;
-  });
+    try {
+      const { unmount } = renderWithLang(<App />);
+      expect(initScrollMotion).toHaveBeenCalledTimes(1);
+      expect(playIntro).not.toHaveBeenCalled();
 
-  it("shows the preloader over the page, then removes it once done", () => {
-    render(
-      <LanguageProvider>
-        <App />
-      </LanguageProvider>,
-    );
-    expect(document.querySelector("main")).toBeInTheDocument();
-    expect(screen.getAllByText("Antoine", { exact: false }).length).toBeGreaterThan(0);
-    expect(document.body.textContent).toMatch(/Chargement/);
-
-    act(() => {
       vi.advanceTimersByTime(900);
-    });
-    act(() => {
-      vi.advanceTimersByTime(1200);
-    });
-
-    expect(document.body.textContent).not.toMatch(/Chargement/);
-  });
-
-  it("renders every top-level section once loaded", () => {
-    render(
-      <LanguageProvider>
-        <App />
-      </LanguageProvider>,
-    );
-    act(() => {
-      vi.advanceTimersByTime(1500);
-    });
-
-    expect(document.getElementById("top")).toBeInTheDocument();
-    expect(document.getElementById("experiences")).toBeInTheDocument();
-    expect(document.getElementById("stack")).toBeInTheDocument();
-    expect(document.getElementById("contact")).toBeInTheDocument();
-  });
-
-  it("inverts the nav once the stack section's rect covers the nav's watch line", () => {
-    const { container } = render(
-      <LanguageProvider>
-        <App />
-      </LanguageProvider>,
-    );
-    act(() => {
-      vi.advanceTimersByTime(1500);
-    });
-
-    const nav = container.querySelector("nav") as HTMLElement;
-    const stackSection = document.getElementById("stack") as HTMLElement;
-    expect(nav.classList.contains(navStyles.inverted)).toBe(false);
-
-    stackSection.getBoundingClientRect = () => ({ top: 0, bottom: 800 }) as DOMRect;
-    act(() => {
-      window.dispatchEvent(new Event("scroll"));
-    });
-    expect(nav.classList.contains(navStyles.inverted)).toBe(true);
-
-    stackSection.getBoundingClientRect = () => ({ top: 900, bottom: 1600 }) as DOMRect;
-    act(() => {
-      window.dispatchEvent(new Event("scroll"));
-    });
-    expect(nav.classList.contains(navStyles.inverted)).toBe(false);
-  });
-
-  it("plays the nav logo's stroke-in once the preloader finishes", () => {
-    const { container } = render(
-      <LanguageProvider>
-        <App />
-      </LanguageProvider>,
-    );
-    const navLogoPath = container.querySelector("nav svg path") as SVGPathElement;
-    expect(navLogoPath.getAttribute("class")).toContain(agMarkStyles.pathStatic);
-
-    act(() => {
-      vi.advanceTimersByTime(900);
-    });
-    act(() => {
-      vi.advanceTimersByTime(950);
-    });
-
-    expect(navLogoPath.getAttribute("class")).toContain(agMarkStyles.pathAnimated);
+      expect(playIntro).toHaveBeenCalledTimes(1);
+      unmount();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

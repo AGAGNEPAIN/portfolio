@@ -1,89 +1,74 @@
+/* Trails behind a fast scroll, and tips back as it ships. */
 .wrap {
-  opacity: 0;
-}
-
-.wrap.visible {
-  animation: tileIn 0.6s var(--ease-out-quint) both;
-}
-
-/* Rises up through its own edge like a blind lifting — echoes the section's
-   scroll-linked clip-path reveal (see StackSection.tsx) instead of sliding
-   in sideways, so it holds up in a single-column mobile grid too. */
-@keyframes tileIn {
-  0% {
-    opacity: 0;
-    clip-path: inset(0 0 100% 0);
-    transform: translateY(14px);
-  }
-  100% {
-    opacity: 1;
-    clip-path: inset(0 0 0% 0);
-    transform: translateY(0);
-  }
+  display: block;
+  will-change: transform;
+  transform: translateY(calc(var(--vel, 0) * var(--lag, 0) * 1px))
+    scale(calc(1 - var(--bump) * 0.1)) rotateX(calc(var(--bump) * -32deg));
 }
 
 .tile {
-  position: relative;
-  background: #0b3b2c;
-  border-top: 3px solid;
-  padding: 20px 20px 22px;
-  overflow: hidden;
-  transition: transform 0.35s var(--ease-out-quint);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 26px;
+  height: 100%;
+  padding: 16px 18px 16px;
+  border: 1.5px solid color-mix(in srgb, var(--white) calc(var(--p) * 30%), var(--wire-now));
+  border-radius: 16px;
+  background: color-mix(in srgb, #1a2560 calc(var(--p) * 100%), transparent);
+  transition: transform 0.3s var(--ease-out-quint), box-shadow 0.3s;
   will-change: transform;
 }
 
-.top {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-}
-
-.category {
-  color: #efead8;
-  opacity: 0.4;
-}
-
 .name {
-  margin: 24px 0 18px;
-  color: #efead8;
-  font-weight: 800;
-  font-stretch: 110%;
-  text-transform: uppercase;
-  font-size: clamp(18px, 1.5vw, 24px);
-  line-height: 1.15;
+  font-size: clamp(18px, 1.5vw, 23px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
 }
 
 .bottom {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
 }
 
-.track {
-  flex: 1;
-  height: 3px;
-  background: rgba(239, 234, 216, 0.16);
-  border-radius: 2px;
-  overflow: hidden;
-}
-
-.bar {
-  height: 100%;
-  border-radius: 2px;
-  transition: width 1s var(--ease-out-quint);
-}
-
 .level {
-  flex-shrink: 0;
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  color: #efead8;
-  opacity: 0.6;
-  white-space: nowrap;
+  --tc: rgb(255 255 255 / 72%);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.meter {
+  display: flex;
+  gap: 4px;
+}
+
+.step {
+  width: 16px;
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--white) calc(var(--p) * 22%), var(--wire-now));
+}
+
+/* Lit steps fill one after the other, left to right. */
+.stepOn {
+  --fill: clamp(0%, calc((var(--p) * 3 - var(--k, 0)) * 100%), 100%);
+  background: linear-gradient(
+    to right,
+    var(--coral) var(--fill),
+    color-mix(in srgb, var(--white) calc(var(--p) * 22%), var(--wire-now)) var(--fill)
+  );
+}
+
+@media (max-width: 768px) {
+  .tile {
+    gap: 18px;
+    padding: 14px;
+  }
+
+  .step {
+    width: 12px;
+  }
 }

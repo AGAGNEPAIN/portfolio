@@ -1,61 +1,41 @@
-import { render, screen } from "@testing-library/preact";
-import { createRef } from "preact";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { LanguageProvider } from "../../../i18n/LanguageContext";
+import { screen, within } from "@testing-library/preact";
+import { beforeEach, describe, expect, it } from "vitest";
 import { STACK_GROUPS, TRANSLATIONS } from "../../../i18n/content";
-import { getStackTiles } from "../../../lib/stack/stack";
+import { renderWithLang } from "../../../test/renderWithLang";
 import { StackSection } from "./StackSection";
 
 describe("StackSection", () => {
-  beforeEach(() => {
-    // jsdom has no real matchMedia/IntersectionObserver; stub both so the
-    // hooks used inside StackSection and every StackTile don't throw.
-    window.matchMedia = vi.fn().mockReturnValue({
-      matches: false,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    }) as unknown as typeof window.matchMedia;
-    // @ts-expect-error - minimal mock is enough to avoid the missing-API crash in jsdom
-    window.IntersectionObserver = class {
-      observe = vi.fn();
-      disconnect = vi.fn();
+  beforeEach(() => localStorage.clear());
+
+  it("renders a heading per group and a tile per tool", () => {
+    renderWithLang(<StackSection />);
+    const labels = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+    expect(labels).toEqual(STACK_GROUPS.map((g) => TRANSLATIONS.fr.groupLabels[g.key]));
+
+    const total = STACK_GROUPS.reduce((sum, g) => sum + g.items.length, 0);
+    expect(screen.getAllByTestId("stack-tile")).toHaveLength(total);
+  });
+
+  it("shows each level in words and as filled meter steps", () => {
+    renderWithLang(<StackSection />);
+    const tiles = screen.getAllByTestId("stack-tile");
+    const tileFor = (name: string) => {
+      const tile = tiles.find((el) => within(el).queryByText(name));
+      if (!tile) throw new Error(`No tile for ${name}`);
+      return within(tile);
     };
-  });
 
-  it("renders the section title for the current language", () => {
-    render(
-      <LanguageProvider>
-        <StackSection />
-      </LanguageProvider>,
-    );
-    expect(screen.getByText(`${TRANSLATIONS.fr.stackTitle}.`)).toBeInTheDocument();
-  });
+    const expert = tileFor("TypeScript");
+    expect(expert.getByText("Expert")).toBeInTheDocument();
+    expect(expert.getAllByTestId("stack-step-on")).toHaveLength(3);
 
-  it("renders one StackTile per entry from getStackTiles", () => {
-    render(
-      <LanguageProvider>
-        <StackSection />
-      </LanguageProvider>,
-    );
-    const tiles = getStackTiles(
-      STACK_GROUPS,
-      TRANSLATIONS.fr.groupLabels,
-      TRANSLATIONS.fr.levelLabels,
-    );
-    expect(tiles.length).toBeGreaterThan(0);
-    for (const tile of tiles) {
-      expect(screen.getByText(tile.name)).toBeInTheDocument();
-    }
-  });
+    const advanced = tileFor("PostgreSQL");
+    expect(advanced.getByText("Avancé")).toBeInTheDocument();
+    expect(advanced.getAllByTestId("stack-step-on")).toHaveLength(2);
 
-  it("forwards containerRef to the underlying section element", () => {
-    const ref = createRef<HTMLElement>();
-    render(
-      <LanguageProvider>
-        <StackSection containerRef={ref} />
-      </LanguageProvider>,
-    );
-    expect(ref.current?.tagName).toBe("SECTION");
-    expect(ref.current?.id).toBe("stack");
+    const solid = tileFor("GCP / AWS");
+    expect(solid.getByText("Solide")).toBeInTheDocument();
+    expect(solid.getAllByTestId("stack-step-on")).toHaveLength(1);
+    expect(solid.getAllByTestId("stack-step-off")).toHaveLength(2);
   });
 });

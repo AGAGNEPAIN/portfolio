@@ -1,80 +1,112 @@
 import { useRef } from "preact/hooks";
-import { useIsMobile } from "../../../hooks/useIsMobile/useIsMobile";
-import { usePointerTilt } from "../../../hooks/usePointerTilt/usePointerTilt";
+import { usePointerParallax } from "../../../hooks/usePointerParallax/usePointerParallax";
+import { useProximityLevels } from "../../../hooks/useProximityType/useProximityType";
 import { useLanguage } from "../../../i18n/LanguageContext";
 import { COORDINATES } from "../../../lib/constants/constants";
+import { PostIt } from "../../Sketch/PostIt";
 import { AvailabilityDot } from "../../common/AvailabilityDot/AvailabilityDot";
+import { Ink } from "../../common/Ink/Ink";
+import { InkWords } from "../../common/InkWords/InkWords";
 import { ScrambleText } from "../../common/ScrambleText/ScrambleText";
-import { AnimatedHeading } from "../AnimatedHeading/AnimatedHeading";
-import { PortraitCard } from "../PortraitCard/PortraitCard";
-import { TechMarquee } from "../TechMarquee/TechMarquee";
+import { Portrait } from "../Portrait/Portrait";
 import styles from "./Hero.module.css";
 
-/** Above-the-fold header: meta row, role/pitch/stats + portrait, giant name, tech ticker. */
+const FULL_NAME = "Antoine Gagnepain.";
+/** Each letter ships a beat after the previous one. */
+const LETTER_STEP = 0.03;
+const NAME_LINES = [
+  { text: "Antoine", from: 0 },
+  { text: "Gagnepain.", from: 0.12 },
+];
+
+/** The name is elastic: letters stretch up toward the pointer (mouse only). */
+const NAME_REACH = { reachEm: 0.95, touch: false };
+function liftLetter(letter: HTMLElement, level: number) {
+  letter.style.setProperty("--lift", level.toFixed(3));
+}
+
+/** Above-the-fold header: giant name + portrait, role/pitch, key facts. */
 export function Hero() {
   const { t } = useLanguage();
-  const isMobile = useIsMobile();
   const heroRef = useRef<HTMLElement>(null);
-  const { rotateX, rotateY } = usePointerTilt(heroRef, 14);
+  usePointerParallax(heroRef);
+  const nameRef = useRef<HTMLHeadingElement>(null);
+  useProximityLevels(nameRef, liftLetter, NAME_REACH);
 
   return (
-    <header id="top" ref={heroRef} className={styles.hero}>
-      <div className={styles.metaRow}>
-        <span className={styles.metaItem}>
-          <ScrambleText text={t.heroTag} />
-        </span>
-        {!isMobile && <span className={styles.metaItem}>{COORDINATES}</span>}
-        <span className={styles.metaItem}>
-          <AvailabilityDot />
-          <ScrambleText text={t.heroAvail} />
-        </span>
+    <header id="top" ref={heroRef} className={styles.hero} data-stage-scope>
+      <div className={styles.top}>
+        <h1
+          ref={nameRef}
+          className={styles.name}
+          data-b={t.notes.name}
+          data-vel
+          data-out
+          aria-label={FULL_NAME}
+        >
+          {NAME_LINES.map((line) => (
+            <span key={line.text} className={styles.line} aria-hidden="true">
+              {line.text.split("").map((letter, i) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: fixed string, letters never reorder.
+                <span key={i} className={styles.stretch} data-letter>
+                  <Ink o={line.from + i * LETTER_STEP} className={styles.letter} flap>
+                    {letter}
+                  </Ink>
+                </span>
+              ))}
+            </span>
+          ))}
+        </h1>
+        <Portrait note={t.notes.portrait} />
       </div>
 
-      <div className={`${styles.midRow} ${isMobile ? styles.midRowMobile : ""}`}>
-        <div className={styles.leftBlock}>
+      <div className={styles.bottom}>
+        <div className={styles.intro} data-b={t.notes.pitch}>
           <p className={styles.role}>
-            <ScrambleText text={t.heroRole} />
-            <span className={styles.cursor} aria-hidden="true">
-              ▌
-            </span>
+            <Ink o={0.16}>
+              <ScrambleText text={t.heroRole} />
+            </Ink>
           </p>
-
-          {!isMobile && (
-            <p className={styles.pitch}>
-              <ScrambleText text={t.heroPitch} />
-            </p>
-          )}
-
-          <div className={styles.stats}>
-            <div className={styles.stat}>
-              <span className={styles.statLabel}>TypeScript & PHP</span>
-            </div>
-            <div className={styles.stat}>
-              <span className={styles.statLabel}>
-                <ScrambleText text={t.heroSince} />
-              </span>
-            </div>
-            <div className={styles.stat}>
-              <span className={styles.statLabel}>
-                <ScrambleText text={t.heroLangs} />
-              </span>
-            </div>
-          </div>
+          <p className={styles.pitch}>
+            <InkWords text={t.heroPitch} o={0.2} />
+          </p>
         </div>
 
-        <PortraitCard />
+        <div className={styles.side} data-b={t.notes.facts}>
+          <p className={styles.avail} data-o style={{ "--o": 0.3 }}>
+            <AvailabilityDot />
+            <Ink o={0.3}>
+              <ScrambleText text={t.heroAvail} />
+            </Ink>
+          </p>
+          <ul className={styles.facts}>
+            <li>
+              <Ink o={0.32}>TypeScript & PHP</Ink>
+            </li>
+            <li>
+              <Ink o={0.35}>
+                <ScrambleText text={t.heroSince} />
+              </Ink>
+            </li>
+            <li>
+              <Ink o={0.38}>
+                <ScrambleText text={t.heroLangs} />
+              </Ink>
+            </li>
+          </ul>
+          <p className={styles.meta}>
+            <Ink o={0.42}>
+              <ScrambleText text={t.heroTag} />
+            </Ink>
+            <Ink o={0.44} className={styles.coords}>
+              {COORDINATES}
+            </Ink>
+          </p>
+        </div>
       </div>
 
-      <div
-        className={styles.nameTilt}
-        style={{ transform: `perspective(1100px) rotateY(${rotateY}deg) rotateX(${rotateX}deg)` }}
-      >
-        <AnimatedHeading text="Antoine Gagnepain." />
-      </div>
-
-      <div className={styles.marqueeSlot}>
-        <TechMarquee />
-      </div>
+      <PostIt text={t.notes.postHero} tilt={-5} o={0.05} className={styles.postA} />
+      <PostIt text={t.notes.postHeroBis} tilt={6} o={0.18} className={styles.postB} />
     </header>
   );
 }
