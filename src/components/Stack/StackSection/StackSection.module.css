@@ -16,12 +16,13 @@
   transform: scale(calc(0.94 + var(--p) * 0.06));
 }
 
-/* Living dot grid (motion/dotField.ts), only once the block is inked. */
+/* Static dot grid, only once the block is inked: same paper feel, no canvas loop. */
 .dots {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  background-image: radial-gradient(circle, rgb(255 255 255 / 16%) 1.4px, transparent 1.5px);
+  background-position: 15px 15px;
+  background-size: 30px 30px;
   opacity: var(--p);
 }
 

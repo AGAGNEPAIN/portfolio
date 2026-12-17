@@ -70,15 +70,6 @@
     translate(calc(var(--mx, 0) * -2.5%), calc(var(--my, 0) * -2%));
 }
 
-/* WebGL took over: the <img> stays for assistive tech, the canvas does the painting. */
-.photoBehind {
-  visibility: hidden;
-}
-
-.canvasOff {
-  display: none;
-}
-
 @media (max-width: 768px) {
   .backdrop,
   .frame {
