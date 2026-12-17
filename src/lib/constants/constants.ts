@@ -16,12 +16,13 @@ export const COORDINATES = "44.8378°N / 0.5792°W";
 export const TECH_HIGHLIGHTS = [
   "TypeScript",
   "React / Next.js",
-  "PHP / Symfony",
+  "Claude Code",
+  "AI Agents & Plugins",
   "NestJS",
+  "TanStack",
   "PostgreSQL",
   "DDD & Event-Driven",
   "Design System",
   "Docker",
   "GCP / AWS",
-  "Claude Code",
 ];

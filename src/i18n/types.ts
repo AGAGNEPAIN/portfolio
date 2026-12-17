@@ -29,6 +29,8 @@ export interface Experience {
   period: string;
   summary: string;
   points: ExperiencePoint[];
+  /** Technologies used in the role, as listed on the CV. */
+  tags: string[];
 }
 
 /** Handwritten annotations shown only at the "idea" stage of the build. */

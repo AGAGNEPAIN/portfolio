@@ -18,7 +18,7 @@ describe("Hero", () => {
     const fr = TRANSLATIONS.fr;
     expect(screen.getByText(fr.heroRole)).toBeInTheDocument();
     expect(screen.getByText(paragraphWithText(fr.heroPitch))).toBeInTheDocument();
-    expect(screen.getByText("TypeScript & PHP")).toBeInTheDocument();
+    expect(screen.getByText("TypeScript & IA")).toBeInTheDocument();
     expect(screen.getByText(fr.heroSince)).toBeInTheDocument();
     expect(screen.getByText(fr.heroLangs)).toBeInTheDocument();
     expect(screen.getByText(fr.heroAvail)).toBeInTheDocument();

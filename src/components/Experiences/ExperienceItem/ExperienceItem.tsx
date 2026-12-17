@@ -44,6 +44,15 @@ export function ExperienceItem({ experience, note }: ExperienceItemProps) {
         <p className={styles.summary}>
           <InkWords text={experience.summary} o={0.14} />
         </p>
+        {experience.tags.length > 0 && (
+          <ul className={styles.tags} data-o style={{ "--o": 0.18 }}>
+            {experience.tags.map((tag) => (
+              <li key={tag} className={styles.tag}>
+                {tag}
+              </li>
+            ))}
+          </ul>
+        )}
         {experience.points.length > 0 && (
           <div className={styles.points}>
             {experience.points.map((point, i) => (
