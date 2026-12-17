@@ -81,7 +81,7 @@ export function Hero() {
           </p>
           <ul className={styles.facts}>
             <li>
-              <Ink o={0.32}>TypeScript & PHP</Ink>
+              <Ink o={0.32}>TypeScript & IA</Ink>
             </li>
             <li>
               <Ink o={0.35}>

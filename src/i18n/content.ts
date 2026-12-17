@@ -2,21 +2,32 @@ import type { Lang, StackGroup, Translation } from "./types";
 
 export const LANGS: Lang[] = ["fr", "en"];
 
+/**
+ * Mirrors the CV's stack, with AI first on purpose: it is the lever Antoine
+ * uses every day, not a side skill.
+ */
 export const STACK_GROUPS: StackGroup[] = [
+  {
+    key: "ai",
+    items: [
+      { name: "Claude Code", level: "expert" },
+      { name: "Agents & Plugins", level: "advanced" },
+      { name: "AI Code Review", level: "advanced" },
+    ],
+  },
   {
     key: "frontend",
     items: [
       { name: "TypeScript", level: "expert" },
       { name: "React / Next.js", level: "expert" },
-      { name: "Vue / Nuxt", level: "advanced" },
+      { name: "TanStack", level: "advanced" },
       { name: "Design system", level: "advanced" },
     ],
   },
   {
     key: "backend",
     items: [
-      { name: "PHP / Symfony", level: "expert" },
-      { name: "TypeScript / NestJS", level: "expert" },
+      { name: "Node.js / NestJS", level: "expert" },
       { name: "PostgreSQL", level: "advanced" },
       { name: "Docker", level: "advanced" },
       { name: "GCP / AWS", level: "solid" },
@@ -29,13 +40,6 @@ export const STACK_GROUPS: StackGroup[] = [
       { name: "Sentry", level: "advanced" },
     ],
   },
-  {
-    key: "ai",
-    items: [
-      { name: "Claude Code", level: "expert" },
-      { name: "AI Agents", level: "advanced" },
-    ],
-  },
 ];
 
 export const TRANSLATIONS: Record<Lang, Translation> = {
@@ -43,16 +47,16 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
     heroRole: "Lead Développeur Full-Stack",
     heroTag: "CV — 2026",
     heroAvail: "Disponible",
-    heroSince: "Bordeaux",
-    heroLangs: "Français / Anglais",
+    heroSince: "Bordeaux, FR",
+    heroLangs: "Français natif · Anglais B2",
     heroPitch:
-      "Je construis des produits qui durent et fais grandir les équipes qui les portent, avec une maîtrise de l'IA qui démultiplie nos résultats.",
+      "J'accompagne les équipes de la conception architecturale à la mise en production, en traduisant les besoins métiers en solutions robustes. Mon objectif : construire des produits qui durent, faire grandir les développeurs, et tirer parti de l'IA — agents, plugins, revue automatisée — pour démultiplier notre efficacité.",
     expTitle: "Expériences",
-    stackTitle: "Stack",
+    stackTitle: "Stack & IA",
     contactLabel: "Contact",
     contactTitle: "Un produit à construire ?",
     contactSub:
-      "Disponible pour un poste de Senior, Lead ou Staff Engineer. Réponse rapide garantie.",
+      "Vous cherchez un Lead qui conçoit, livre et fait grandir l'équipe, avec l'IA comme levier et pas comme slogan ? Disponible pour un poste de Senior, Lead ou Staff Engineer. Écrivez-moi, je réponds vite.",
     contactAvail: "Disponible",
     contactReply: "Réponse sous 24 h",
     cvLabel: "Télécharger le CV",
@@ -77,14 +81,14 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
       postHero: "Qu'on sache tout de suite qui je suis",
       postHeroBis: "Du mouvement, mais utile",
       postExperiences: "Le plus récent d'abord",
-      postStack: "Niveau lisible d'un coup d'œil",
+      postStack: "L'IA d'abord, c'est mon levier",
       postContact: "Un seul geste : m'écrire",
     },
     groupLabels: {
       frontend: "Frontend",
       backend: "Backend",
       monitoring: "Monitoring",
-      ai: "IA",
+      ai: "IA au quotidien",
     },
     levelLabels: {
       expert: "Expert",
@@ -99,24 +103,46 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
         place: "Bordeaux",
         period: "Juil. 2023 — Aujourd’hui",
         summary:
-          "Architecte et référent technique sur la refonte de l'écosystème produit et des outils internes pour les professionnels de l'immobilier.",
+          "Garant de la synergie entre Produit, Design et Tech. J'orchestre la technique de la conception architecturale au pilotage des sprints, en passant par le mentorat quotidien de l'équipe et la supervision du run.",
         points: [
           {
-            label: "Produits",
-            text: "Conception et livraison technique de bout en bout des produits clés : Little Worker Pro, Studio (devis, contractualisation, matériaux chantier), Projection DPE (algorithme 3CL) et refonte complète du tunnel d'acquisition.",
+            label: "Conception & Architecture",
+            text: "Analyse des besoins produit et des maquettes pour définir les architectures optimales sur les nouveaux projets. Refonte complète de la stack en Domain-Driven Design + Event Pattern, migration sans interruption.",
           },
           {
-            label: "Architecture",
-            text: "Refonte complète de la stack en Domain-Driven Design + Event Pattern, migration sans interruption, design system transverse pour aligner l'écosystème.",
+            label: "Delivery & Stratégie",
+            text: "Traduction des décisions techniques en tickets détaillés, estimation des charges, priorisation stratégique et distribution intelligente des tâches aux membres de l'équipe en fonction de leurs forces et des enjeux.",
           },
           {
-            label: "Standards & IA",
-            text: "Définition des normes de dev de l'équipe + agent de pré-review automatisé pour les appliquer, réduction nette du temps de code review. Utilisation de frameworks de dev assisté par IA (Claude Code, agents) pour coder plus vite.",
+            label: "IA au quotidien",
+            text: "Claude Code en niveau expert, agents et plugins sur mesure, frameworks de développement assisté par IA : l'IA est intégrée à chaque étape, de la conception à la livraison. J'ai construit un agent de pré-review automatisé qui applique nos standards et réduit nettement le temps de code review.",
           },
           {
-            label: "Qualité",
-            text: "Garant de la qualité logicielle : code review, mentorat technique, monitoring continu de la production et détection proactive des incidents.",
+            label: "Qualité & Mentorat",
+            text: "Garant de la conformité et de la qualité logicielle. Validation des PR via un processus combinant automatisation par IA et révision manuelle, mentorat technique continu, monitoring de la production et détection proactive des incidents.",
           },
+          {
+            label: "Développement Produits",
+            text: "Pilotage de bout en bout et contribution hands-on sur les produits clés : plateformes de génération de devis de rénovation complexes, dématérialisation des contrats, suivi des chantiers et refonte complète du tunnel d'acquisition.",
+          },
+          {
+            label: "Design System & algorithmes",
+            text: "Création d'un design system transverse pour aligner l'écosystème produit et accélérer le développement des nouvelles fonctionnalités. Conception d'un moteur algorithmique basé sur le N° DPE pour fournir des scénarios de rénovation énergétique, et plateformes de matching immobilier automatisé entre particuliers et artisans.",
+          },
+        ],
+        tags: [
+          "Next.js",
+          "NestJS",
+          "React",
+          "TanStack",
+          "Zustand",
+          "TailwindCSS",
+          "PostgreSQL",
+          "Storybook",
+          "Playwright",
+          "Jest",
+          "Docker",
+          "GCP",
         ],
       },
       {
@@ -126,31 +152,38 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
         place: "Lormont",
         period: "Sept. 2021 — Juil. 2023",
         summary:
-          "Développement produit et infra sur plusieurs applications BtoB et outils internes, full-stack et mobile.",
+          "Développement produit et infra sur plusieurs applications BtoB et outils internes, web et mobile.",
         points: [
           {
             label: "Produits",
-            text: "bluspark.io, app de conciergerie pour mairies ; pilotage de la refonte complète de consoneo.com.",
+            text: "Contributions sur plusieurs produits clés de l'écosystème, dont le pilotage de la refonte complète du site vitrine consoneo.com.",
           },
           {
             label: "Outils internes",
-            text: "form-builder : app interne de génération de formulaires dynamiques pour les équipes métier.",
+            text: "form-builder : application interne de génération de formulaires dynamiques pour les équipes métier.",
           },
           {
             label: "API",
             text: "Conception et implémentation d'APIs (Symfony / ApiPlatform) consommées par les front-ends web et mobile.",
           },
         ],
+        tags: ["Symfony", "ApiPlatform", "Next.js", "Nuxt", "MySQL", "PHPUnit", "Docker", "AWS"],
       },
       {
         index: "03",
         company: "Bordeaux Métropole Énergies",
-        role: "Développeur Web",
+        role: "Développeur Full-Stack",
         place: "Bordeaux",
         period: "2019 — Sept. 2021",
         summary:
           "Migration et modernisation d'applications métier pour un acteur public de l'énergie.",
-        points: [],
+        points: [
+          {
+            label: "Modernisation",
+            text: "Migration et modernisation d'applications métier existantes, du backend Symfony / Zend Framework aux interfaces Vue.js, sur base Oracle.",
+          },
+        ],
+        tags: ["Symfony", "Zend Framework", "Vue.js", "Oracle", "PHPUnit"],
       },
     ],
   },
@@ -158,15 +191,16 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
     heroRole: "Lead Full-Stack Developer",
     heroTag: "Resume — 2026",
     heroAvail: "Available",
-    heroSince: "Bordeaux",
-    heroLangs: "French / English",
+    heroSince: "Bordeaux, FR",
+    heroLangs: "Native French · English B2",
     heroPitch:
-      "I build products that last and grow the teams behind them, with a hands-on mastery of AI that multiplies our results.",
+      "I support teams from architectural design to production, turning business needs into robust solutions. My goal: build products that last, grow the developers behind them, and use AI — agents, plugins, automated review — to multiply our effectiveness.",
     expTitle: "Experience",
-    stackTitle: "Stack",
+    stackTitle: "Stack & AI",
     contactLabel: "Contact",
     contactTitle: "A product to build?",
-    contactSub: "Available for a Senior, Lead or Staff Engineer role. Fast reply guaranteed.",
+    contactSub:
+      "Looking for a Lead who designs, ships and grows the team, with AI as a lever rather than a slogan? Available for a Senior, Lead or Staff Engineer role. Write to me, I reply fast.",
     contactAvail: "Available",
     contactReply: "Replies within 24h",
     cvLabel: "Download CV",
@@ -191,14 +225,14 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
       postHero: "Who I am, at first glance",
       postHeroBis: "Motion, but useful",
       postExperiences: "Most recent first",
-      postStack: "Level readable at a glance",
+      postStack: "AI first, it is my lever",
       postContact: "One move: write to me",
     },
     groupLabels: {
       frontend: "Frontend",
       backend: "Backend",
       monitoring: "Monitoring",
-      ai: "AI",
+      ai: "AI, every day",
     },
     levelLabels: {
       expert: "Expert",
@@ -213,38 +247,60 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
         place: "Bordeaux",
         period: "Jul. 2023 — Present",
         summary:
-          "Architect and technical lead on the rebuild of the product ecosystem and internal tools for real-estate professionals.",
+          "Steward of the synergy between Product, Design and Tech. I orchestrate the technical side from architectural design to sprint steering, through daily team mentorship and run supervision.",
         points: [
           {
-            label: "Products",
-            text: "End-to-end ownership of key products: Little Worker Pro, Studio (quotes, contracting, on-site materials), DPE Projection (3CL algorithm) and full rebuild of the acquisition funnel.",
+            label: "Design & Architecture",
+            text: "Analysing product needs and mockups to define the optimal architectures for new projects. Full stack rebuild with Domain-Driven Design + Event Pattern, zero-downtime migration.",
           },
           {
-            label: "Architecture",
-            text: "Full stack rebuild with Domain-Driven Design + Event Pattern, zero-downtime migration, cross-cutting design system to align the ecosystem.",
+            label: "Delivery & Strategy",
+            text: "Turning technical decisions into detailed tickets, estimating workloads, strategic prioritisation and smart distribution of tasks across the team based on their strengths and the stakes.",
           },
           {
-            label: "Standards & AI",
-            text: "Defined the team's dev standards and built an automated pre-review agent to enforce them, significant cut in code-review time. Uses AI-assisted dev frameworks (Claude Code, agents) to ship faster.",
+            label: "AI, every day",
+            text: "Expert-level Claude Code, custom agents and plugins, AI-assisted development frameworks: AI is built into every step, from design to delivery. I built an automated pre-review agent that enforces our standards and significantly cuts code-review time.",
           },
           {
-            label: "Quality",
-            text: "Steward of software quality: code reviews, technical mentorship, continuous production monitoring and proactive incident detection.",
+            label: "Quality & Mentorship",
+            text: "Steward of compliance and software quality. PR validation through a process combining AI automation and manual review, continuous technical mentorship, production monitoring and proactive incident detection.",
           },
+          {
+            label: "Product Development",
+            text: "End-to-end ownership and hands-on contribution on key products: platforms for generating complex renovation quotes, contract dematerialisation, worksite tracking and a full rebuild of the acquisition funnel.",
+          },
+          {
+            label: "Design System & algorithms",
+            text: "Created a cross-cutting design system to align the product ecosystem and speed up new feature development. Designed an algorithmic engine based on the French DPE energy rating to provide renovation scenarios, plus automated property-matching platforms between individuals and tradespeople.",
+          },
+        ],
+        tags: [
+          "Next.js",
+          "NestJS",
+          "React",
+          "TanStack",
+          "Zustand",
+          "TailwindCSS",
+          "PostgreSQL",
+          "Storybook",
+          "Playwright",
+          "Jest",
+          "Docker",
+          "GCP",
         ],
       },
       {
         index: "02",
         company: "Consoneo",
-        role: "Full-Stack Web Developer",
+        role: "Full-Stack Developer",
         place: "Lormont",
         period: "Sep. 2021 — Jul. 2023",
         summary:
-          "Product and infrastructure work across multiple B2B apps and internal tools, full-stack and mobile.",
+          "Product and infrastructure development across several B2B applications and internal tools, web and mobile.",
         points: [
           {
             label: "Products",
-            text: "bluspark.io, a concierge app for city halls; led the full rebuild of consoneo.com.",
+            text: "Contributions to several key products in the ecosystem, including leading the full rebuild of the consoneo.com showcase site.",
           },
           {
             label: "Internal tools",
@@ -255,16 +311,23 @@ export const TRANSLATIONS: Record<Lang, Translation> = {
             text: "API design and implementation (Symfony / ApiPlatform) consumed by web and mobile front-ends.",
           },
         ],
+        tags: ["Symfony", "ApiPlatform", "Next.js", "Nuxt", "MySQL", "PHPUnit", "Docker", "AWS"],
       },
       {
         index: "03",
         company: "Bordeaux Métropole Énergies",
-        role: "Web Developer",
+        role: "Full-Stack Developer",
         place: "Bordeaux",
         period: "2019 — Sep. 2021",
         summary:
-          "Migration and modernization of business apps for a public-sector energy operator.",
-        points: [],
+          "Migration and modernization of business applications for a public-sector energy operator.",
+        points: [
+          {
+            label: "Modernization",
+            text: "Migration and modernization of existing business applications, from Symfony / Zend Framework backends to Vue.js interfaces, on an Oracle database.",
+          },
+        ],
+        tags: ["Symfony", "Zend Framework", "Vue.js", "Oracle", "PHPUnit"],
       },
     ],
   },

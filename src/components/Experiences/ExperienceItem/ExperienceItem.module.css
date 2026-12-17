@@ -93,6 +93,24 @@
   letter-spacing: -0.015em;
 }
 
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: clamp(16px, 2.5vh, 26px);
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  padding: 4px 12px;
+  border: 1.5px solid color-mix(in srgb, var(--ink) calc(var(--p) * 35%), var(--wire-now));
+  border-radius: 999px;
+  font-size: clamp(12px, 0.95vw, 14px);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
 .points {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
