@@ -1,5 +1,4 @@
 import { useMemo, useRef } from "preact/hooks";
-import { useDotField } from "../../../hooks/useDotField/useDotField";
 import { useStackTileInteractions } from "../../../hooks/useStackTileInteractions/useStackTileInteractions";
 import { useLanguage } from "../../../i18n/LanguageContext";
 import { STACK_GROUPS } from "../../../i18n/content";
@@ -19,9 +18,6 @@ export function StackSection() {
   const { t } = useLanguage();
   const groupsRef = useRef<HTMLDivElement>(null);
   useStackTileInteractions(groupsRef);
-  const sectionRef = useRef<HTMLElement>(null);
-  const dotsRef = useRef<HTMLCanvasElement>(null);
-  useDotField(dotsRef, sectionRef);
 
   const groups = useMemo(
     () => getStackGroups(STACK_GROUPS, t.groupLabels, t.levelLabels),
@@ -29,9 +25,9 @@ export function StackSection() {
   );
 
   return (
-    <section id="stack" ref={sectionRef} className={styles.section} data-ship data-stage-scope>
+    <section id="stack" className={styles.section} data-ship data-stage-scope>
       <span className={styles.surface} aria-hidden="true">
-        <canvas ref={dotsRef} className={styles.dots} />
+        <span className={styles.dots} />
       </span>
       <h2 className={styles.title} data-vel="skew">
         <InkLetters text={t.stackTitle} step={0.05} />

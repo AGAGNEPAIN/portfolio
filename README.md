@@ -21,7 +21,6 @@ It is optimized for readability, mobile responsiveness, and fast loading.
 - TypeScript
 - CSS Modules
 - GSAP (ScrollTrigger, Draggable, Inertia) and Lenis
-- WebGL (hand-written shader for the portrait)
 - Vitest
 
 ## Project Structure
@@ -35,7 +34,7 @@ It is optimized for readability, mobile responsiveness, and fast loading.
 │   ├── hooks/
 │   ├── i18n/        # all text content (FR / EN)
 │   ├── lib/
-│   ├── motion/      # intro sequence, smooth scroll, ship-on-scroll, scroll velocity, magnets, dot field
+│   ├── motion/      # intro sequence, smooth scroll, ship-on-scroll, scroll velocity, magnets
 │   ├── stage/       # the idea / mockup / prod stage engine
 │   ├── styles/
 │   ├── App.tsx
