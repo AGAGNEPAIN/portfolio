@@ -1,160 +1,116 @@
 .footer {
-  position: relative;
-  isolation: isolate;
-  padding: clamp(64px, 12vh, 130px) var(--gutter) 112px;
+  padding: var(--section-space) var(--gutter) clamp(24px, 3vw, 40px);
 }
 
-/* Coral block: sketch paper at the idea stage, grey in the mockup, coral in prod. */
-.surface {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: color-mix(in srgb, var(--coral) calc(var(--p) * 100%), var(--wire-bg));
-  opacity: calc(1 - var(--i));
-  clip-path: inset(0 0 0 0 round calc((1 - var(--p)) * 40px) calc((1 - var(--p)) * 40px) 0 0);
-  transform: scale(calc(0.94 + var(--p) * 0.06));
-  transform-origin: bottom;
+.inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
 }
 
-.topRow {
+.avail {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px 24px;
-  font-size: clamp(15px, 1.2vw, 18px);
-  font-weight: 700;
+  gap: 6px 10px;
+  font-size: 14px;
 }
 
-.availCluster {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.dot {
-  display: inline-flex;
-  opacity: var(--p);
+.reply {
+  color: var(--muted);
 }
 
 .title {
-  margin-top: clamp(28px, 6vh, 64px);
-  font-size: clamp(48px, 11vw, 182px);
-  font-weight: 800;
-  font-stretch: 75%;
-  line-height: 0.88;
-  letter-spacing: -0.02em;
+  margin-top: clamp(20px, 2.6vw, 36px);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(46px, 9.4vw, 152px);
+  line-height: 0.94;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
-.title [data-t] {
-  line-height: 0.8;
-}
-
 .sub {
-  max-width: 34ch;
-  margin-top: clamp(20px, 3.5vh, 36px);
-  font-size: clamp(19px, 1.9vw, 30px);
-  font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: -0.015em;
+  max-width: 54ch;
+  margin-top: clamp(22px, 2.6vw, 36px);
+  font-size: clamp(16px, 1.3vw, 19px);
+  color: var(--muted);
 }
 
-.emailSlot {
-  margin-top: clamp(30px, 6vh, 64px);
+.email {
+  margin-top: clamp(40px, 6vw, 88px);
 }
 
-.linkRow {
+.links {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 16px;
+  margin-top: clamp(24px, 3vw, 40px);
 }
 
 .pill {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  min-height: 48px;
-  padding: 0 22px;
-  border: 2px solid color-mix(in srgb, var(--ink) calc(var(--p) * 100%), var(--wire-now));
+  min-height: 46px;
+  padding: 0 20px;
+  border: 1px solid var(--rule);
   border-radius: 999px;
-  color: color-mix(in srgb, var(--ink) calc(var(--p) * 100%), transparent);
-  font-size: 16px;
-  font-weight: 700;
-  transform: translateY(calc(var(--bump) * -14px)) scale(calc(1 - var(--bump) * 0.14));
-  transition: background-color 0.25s, color 0.25s;
+  font-size: 15px;
+  font-weight: 500;
+  transition: background-color 350ms ease, color 350ms ease, border-color 350ms ease;
 }
 
-.pillSolid {
-  background: color-mix(in srgb, var(--ink) calc(var(--p) * 100%), var(--wire-now));
-  color: color-mix(in srgb, var(--white) calc(var(--p) * 100%), transparent);
+.pillPrimary {
+  border-color: var(--color-paper);
+  background: var(--color-paper);
+  color: var(--color-ink);
 }
 
-/* Hover fill: floods the pill from the point where the pointer came in. */
-.pill::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  z-index: -1;
-  background: var(--ink);
-  clip-path: circle(0% at var(--px, 50%) var(--py, 50%));
-  transition: clip-path 0.55s var(--ease-out-quint);
-}
-
-.pillSolid::before {
-  background: var(--white);
+.pill svg {
+  transition: transform 450ms var(--ease-out);
 }
 
 @media (hover: hover) {
   .pill:hover {
-    color: var(--white);
+    border-color: var(--color-paper);
+    background: var(--color-paper);
+    color: var(--color-ink);
   }
 
-  .pillSolid:hover {
-    color: var(--ink);
+  .pillPrimary:hover {
+    background: transparent;
+    color: var(--color-paper);
   }
 
-  .pill:hover::before {
-    clip-path: circle(160% at var(--px, 50%) var(--py, 50%));
+  .pill:hover svg {
+    transform: translateY(2px);
   }
 }
 
-.pill:active {
-  scale: 0.95;
-}
-
-.bottomRow {
+.meta {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 8px 24px;
-  margin-top: clamp(48px, 9vh, 100px);
-  padding-top: 18px;
-  border-top: 2px solid color-mix(in srgb, var(--ink) calc(var(--p) * 100%), var(--wire-now));
-  font-size: 15px;
-  font-weight: 500;
+  gap: 8px 32px;
+  margin-top: clamp(64px, 9vw, 128px);
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
+  color: var(--muted);
 }
 
-.post {
-  top: clamp(90px, 18vh, 200px);
-  right: 10%;
-}
-
-@media (max-width: 768px) {
-  .footer {
-    padding-top: 92px;
-  }
-
-  .bottomRow {
+@media (max-width: 767px) {
+  .links {
     flex-direction: column;
   }
 
-  .post {
-    top: 60px;
-    right: 6%;
+  .pill {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .meta {
+    flex-direction: column;
   }
 }

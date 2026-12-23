@@ -1,74 +1,73 @@
 .button {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 8px 24px;
+  gap: 12px 24px;
   width: 100%;
-  padding: clamp(18px, 2.6vw, 36px) clamp(20px, 3vw, 44px);
+  padding: clamp(20px, 2.6vw, 36px) 0;
   border: none;
-  border-radius: clamp(18px, 2.4vw, 34px);
-  background: color-mix(in srgb, var(--ink) calc(var(--p) * 100%), var(--wire-now));
-  color: color-mix(in srgb, var(--white) calc(var(--p) * 100%), transparent);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  background: none;
+  color: inherit;
+  font: inherit;
   text-align: left;
   cursor: pointer;
-  transform: scale(calc(1 - var(--bump) * 0.05)) rotate(calc(var(--bump) * -1.6deg));
-  transition: box-shadow 0.4s;
+  isolation: isolate;
+  transition: padding 500ms var(--ease-out), color 400ms ease;
+}
+
+/* A paper sheet slides up behind the address on hover and inverts it. */
+.button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-paper);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 500ms var(--ease-out);
 }
 
 .email {
-  font-size: clamp(21px, 5.2vw, 84px);
-  font-weight: 700;
-  font-stretch: 75%;
-  line-height: 1;
-  letter-spacing: -0.02em;
+  font-size: clamp(21px, 4.6vw, 68px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
   overflow-wrap: anywhere;
 }
 
-.copyCluster {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: clamp(15px, 1.3vw, 20px);
-  font-weight: 700;
-}
-
-.copyLabel {
-  min-width: 4.5em;
-  text-align: right;
-}
-
-.char {
-  display: inline-block;
-}
-
-@keyframes emailHop {
-  35% {
-    transform: translateY(-0.2em) rotate(-4deg);
-  }
-  70% {
-    transform: translateY(0.04em);
-  }
+.label {
+  flex-shrink: 0;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 @media (hover: hover) {
   .button:hover {
-    box-shadow: 0 26px 40px -22px rgb(16 25 74 / 70%);
+    padding-inline: clamp(12px, 2vw, 28px);
+    color: var(--color-ink);
   }
 
-  /* A wave runs through the address when the pointer lands on the button. */
-  .button:hover .char {
-    animation: emailHop 0.55s var(--ease-out-quint) calc(var(--n) * 18ms) both;
+  .button:hover::before {
+    transform: scaleY(1);
   }
 }
 
-.button:active {
-  scale: 0.985;
+.copied {
+  padding-inline: clamp(12px, 2vw, 28px);
+  color: var(--color-ink);
 }
 
-@media (max-width: 768px) {
-  .copyLabel {
-    min-width: 0;
-    text-align: left;
+.copied::before {
+  transform: scaleY(1);
+}
+
+@media (max-width: 767px) {
+  .button {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

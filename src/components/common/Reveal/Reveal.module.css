@@ -1,0 +1,59 @@
+.rise {
+  transition: opacity 700ms ease-out var(--reveal-delay, 0ms), transform 900ms var(--ease-out)
+    var(--reveal-delay, 0ms);
+}
+
+/*
+ * Content is only hidden ahead of its reveal when scripts run (`.js` is set on
+ * <html> by an inline script): without them, nothing would ever reveal it.
+ */
+:global(.js) .rise:not(.visible) {
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+/* The padding keeps descenders and italic overhang inside the clipping box. */
+.mask {
+  display: block;
+  overflow: hidden;
+  padding: 0.06em 0.12em 0.16em;
+  margin: -0.06em -0.12em -0.16em;
+}
+
+.mask > .inner {
+  display: block;
+  transition: transform 1000ms var(--ease-out) var(--reveal-delay, 0ms);
+}
+
+:global(.js) .mask:not(.visible) > .inner {
+  transform: translateY(115%);
+}
+
+.rule {
+  display: block;
+  height: 1px;
+  background: var(--rule);
+  transform-origin: left;
+  transition: transform 1200ms var(--ease-in-out) var(--reveal-delay, 0ms);
+}
+
+.grow {
+  transform-origin: left;
+  transition: transform 1100ms var(--ease-out) var(--reveal-delay, 0ms);
+}
+
+:global(.js) .rule:not(.visible),
+:global(.js) .grow:not(.visible) {
+  transform: scaleX(0);
+}
+
+/* Without motion there is nothing to reveal: show everything in its final state. */
+@media (prefers-reduced-motion: reduce) {
+  :global(.js) .rise:not(.visible),
+  :global(.js) .rule:not(.visible),
+  :global(.js) .grow:not(.visible),
+  :global(.js) .mask:not(.visible) > .inner {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -15,6 +15,11 @@ export function useInViewOnce<T extends Element>(
     if (inView) return;
     const el = ref.current;
     if (!el) return;
+    // No observer (old browser, non-browser runtime): never leave content hidden.
+    if (typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         setInView(true);

@@ -3,7 +3,7 @@
   align-items: center;
   gap: 2px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .item {
@@ -13,26 +13,24 @@
 }
 
 .divider {
-  opacity: 0.3;
+  opacity: 0.4;
 }
 
+/* Generous padding: the visible label is small, the touch target is not. */
 .button {
-  min-width: 30px;
-  min-height: 36px;
-  padding: 0 3px;
+  padding: 12px 6px;
   border: none;
   background: none;
-  color: var(--ink);
-  font-size: inherit;
-  font-weight: inherit;
+  color: currentColor;
+  font: inherit;
   cursor: pointer;
-  transition: opacity 200ms var(--ease-out-quint);
+  transition: opacity 250ms ease;
 }
 
 .active {
   opacity: 1;
   text-decoration: underline;
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: 1px;
   text-underline-offset: 4px;
 }
 

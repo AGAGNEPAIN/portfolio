@@ -19,47 +19,50 @@ It is optimized for readability, mobile responsiveness, and fast loading.
 - Vite
 - Preact
 - TypeScript
-- CSS Modules
-- GSAP (ScrollTrigger, Draggable, Inertia) and Lenis
+- CSS
 - Vitest
 
 ## Project Structure
 
 ```bash
 .
-├── public/
+├── public/                 # CV files, favicons, share image, sitemap
 ├── src/
-│   ├── assets/
+│   ├── assets/             # portrait
 │   ├── components/
+│   │   ├── Hero/           # split-screen opening
+│   │   ├── Intro/          # the pitch
+│   │   ├── Experiences/    # career history
+│   │   ├── Stack/          # skills by layer
+│   │   ├── Contact/        # contact section and footer
+│   │   ├── Nav/            # links and language switch
+│   │   ├── Thread/         # scroll-drawn line running down the page
+│   │   ├── Companion/      # docked portrait: reading progress and menu
+│   │   ├── common/         # shared building blocks (Reveal, SkillList, CvLink…)
+│   │   └── icons/
 │   ├── hooks/
-│   ├── i18n/        # all text content (FR / EN)
-│   ├── lib/
-│   ├── motion/      # intro sequence, smooth scroll, ship-on-scroll, scroll velocity, magnets
-│   ├── stage/       # the idea / mockup / prod stage engine
-│   ├── styles/
+│   ├── i18n/               # French and English content
+│   ├── lib/                # framework-free helpers
+│   ├── styles/             # design tokens and global rules
 │   ├── App.tsx
-│   ├── main.tsx
-│   └── vite-env.d.ts
-├── .gitignore
+│   └── main.tsx            # client entry and build-time prerender
 ├── index.html
-├── package.json
-├── tsconfig.json
 ├── vite.config.ts
-├── vitest.setup.ts
-├── README.md
-└── LICENSE
+└── vitest.setup.ts
 ```
 
-## The build stages
+A component lives in its own folder with its styles and tests. Sections made of
+several components (Contact, Experiences, Nav) group them under one folder.
 
-The site shows itself being built: it opens as an idea (sketches and sticky notes),
-becomes a grey mockup, then ships to the finished page. The control at the bottom
-of the screen lets visitors drag between the three stages, and each section ships
-as it scrolls into view.
+## Scripts
 
-One number drives all of it: `--stage` (0 idea, 1 mockup, 2 prod), a CSS variable set by
-`src/stage/stageStore.ts`. `src/styles/stage.css` derives every stage-aware style from it.
-The real content is always in the DOM; the earlier stages are only paint.
+```bash
+npm run dev        # local server
+npm run build      # type-check, bundle and prerender to dist/
+npm test           # unit tests
+npm run lint       # Biome
+npm run typecheck
+```
 
 ## Features
 

@@ -7,7 +7,7 @@ function Probe() {
   return (
     <div>
       <span data-testid="lang">{lang}</span>
-      <span data-testid="role">{t.heroRole}</span>
+      <span data-testid="title">{t.expTitle}</span>
       <button type="button" onClick={() => setLang(lang === "fr" ? "en" : "fr")}>
         toggle
       </button>
@@ -32,7 +32,7 @@ describe("LanguageProvider / useLanguage", () => {
       </LanguageProvider>,
     );
     expect(screen.getByTestId("lang")).toHaveTextContent("fr");
-    expect(screen.getByTestId("role")).toHaveTextContent("Lead Développeur Full-Stack");
+    expect(screen.getByTestId("title")).toHaveTextContent("Expériences");
   });
 
   it("restores a previously stored language", () => {
@@ -58,7 +58,7 @@ describe("LanguageProvider / useLanguage", () => {
     );
     fireEvent.click(screen.getByRole("button"));
     expect(screen.getByTestId("lang")).toHaveTextContent("en");
-    expect(screen.getByTestId("role")).toHaveTextContent("Lead Full-Stack Developer");
+    expect(screen.getByTestId("title")).toHaveTextContent("Experience");
     expect(localStorage.getItem("ag-lang")).toBe("en");
     expect(document.documentElement.lang).toBe("en");
   });
