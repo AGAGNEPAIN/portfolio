@@ -1,34 +1,29 @@
 import { useLanguage } from "../../../i18n/LanguageContext";
-import { AvailabilityDot } from "../../common/AvailabilityDot/AvailabilityDot";
-import { AgMark } from "../../icons/AgMark/AgMark";
+import { CvLink } from "../../common/CvLink/CvLink";
 import { LanguageSwitch } from "../LanguageSwitch/LanguageSwitch";
+import { getNavLinks } from "../navLinks";
 import styles from "./Nav.module.css";
 
-/** Floating site header: logo on the left, language switch and contact button on the right. */
+/** In-page links, the CV download and the language switch. Phones keep the switch only. */
 export function Nav() {
   const { t } = useLanguage();
+  const links = getNavLinks(t);
 
   return (
-    <nav className={styles.nav} data-stage-scope>
-      <a
-        href="#top"
-        className={styles.logo}
-        aria-label={t.navTop}
-        data-magnet="0.25"
-        data-page-progress
-      >
-        <AgMark />
-        <span className={styles.badge}>
-          <AvailabilityDot size={7} />
-        </span>
-      </a>
-
-      <div className={styles.right}>
-        <LanguageSwitch />
-        <a href="#contact" className={styles.contact} data-magnet="0.3">
-          {t.navContact}
-        </a>
-      </div>
+    <nav className={styles.nav} aria-label={t.navLabel}>
+      <ul className={styles.links}>
+        {links.map(({ href, label }) => (
+          <li key={href}>
+            <a className="link" href={href}>
+              {label}
+            </a>
+          </li>
+        ))}
+        <li>
+          <CvLink className="link">{t.navCv}</CvLink>
+        </li>
+      </ul>
+      <LanguageSwitch />
     </nav>
   );
 }

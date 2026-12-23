@@ -1,28 +1,22 @@
 import { useLanguage } from "../../../i18n/LanguageContext";
-import { PostIt } from "../../Sketch/PostIt";
-import { InkLetters } from "../../common/InkLetters/InkLetters";
+import { Reveal } from "../../common/Reveal/Reveal";
 import { ExperienceItem } from "../ExperienceItem/ExperienceItem";
 import styles from "./ExperiencesSection.module.css";
 
-/** Career history: one "product sheet" per job, most recent first. */
+/** Career history, most recent role first. */
 export function ExperiencesSection() {
   const { t } = useLanguage();
 
   return (
-    <section id="experiences" className={styles.section}>
-      <h2 className={styles.title} data-ship data-stage-scope data-vel="skew">
-        <InkLetters text={t.expTitle} step={0.04} />
-      </h2>
-      <div className={styles.list}>
+    <section id="experiences" className={styles.section} data-theme="light">
+      <div className={styles.inner}>
+        <Reveal as="h2" variant="mask" className={styles.title}>
+          {t.expTitle}
+        </Reveal>
         {t.experiences.map((experience) => (
-          <ExperienceItem
-            key={experience.index}
-            experience={experience}
-            note={t.notes.experience}
-          />
+          <ExperienceItem key={experience.company} experience={experience} />
         ))}
       </div>
-      <PostIt text={t.notes.postExperiences} tilt={5} className={styles.post} scope />
     </section>
   );
 }

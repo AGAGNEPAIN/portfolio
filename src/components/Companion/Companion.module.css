@@ -1,0 +1,136 @@
+.root {
+  --size: 60px;
+  position: fixed;
+  right: clamp(14px, 2vw, 28px);
+  bottom: clamp(14px, 2vw, 28px);
+  z-index: 10;
+  /* Hidden until the hero has gone: out of the way of pointers and of the eye. */
+  visibility: hidden;
+  opacity: 0;
+  transform: scale(0.4);
+  transform-origin: bottom right;
+  transition: opacity 350ms ease, transform 600ms var(--ease-out), visibility 0s 600ms, color 400ms
+    ease;
+}
+
+.root[data-tone="light"] {
+  color: var(--color-ink);
+  --surface: var(--color-paper);
+}
+
+.root[data-tone="dark"] {
+  color: var(--color-paper);
+  --surface: var(--color-ink);
+}
+
+.visible {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition: opacity 350ms ease, transform 600ms var(--ease-out), visibility 0s, color 400ms ease;
+}
+
+/* ---- the disc ---- */
+
+.disc {
+  position: relative;
+  display: block;
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--surface);
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 400ms ease, transform 400ms var(--ease-out);
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* Progress starts at twelve o'clock and runs clockwise. */
+  transform: rotate(-90deg);
+}
+
+.track,
+.progress {
+  fill: none;
+  stroke-width: 2;
+}
+
+.track {
+  stroke: var(--rule);
+}
+
+.progress {
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--progress, 0));
+}
+
+.photo {
+  position: absolute;
+  inset: 6px;
+  width: calc(100% - 12px);
+  height: calc(100% - 12px);
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  filter: grayscale(1) contrast(1.05);
+  transition: filter 500ms ease;
+}
+
+@media (hover: hover) {
+  .disc:hover {
+    transform: scale(1.08);
+  }
+
+  .disc:hover .photo {
+    filter: grayscale(0) contrast(1);
+  }
+}
+
+/* ---- the menu ---- */
+
+.menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 12px);
+  display: grid;
+  gap: 6px;
+  min-width: 232px;
+  padding: 22px 24px 12px;
+  border-radius: 18px;
+  font-size: 16px;
+  font-weight: 500;
+  transform-origin: bottom right;
+  animation: menuIn 420ms var(--ease-out) both;
+}
+
+.links {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule);
+}
+
+@keyframes menuIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .root {
+    --size: 54px;
+  }
+}

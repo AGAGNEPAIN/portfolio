@@ -6,7 +6,8 @@ export default defineConfig(({ command }) => ({
   // GitHub Pages serves this project off /portfolio/, not the domain root.
   // Only applied for `vite build` so local dev/tests keep serving at "/".
   base: command === "build" ? "/portfolio/" : "/",
-  plugins: [preact()],
+  // Prerendering writes the page's content into index.html at build time (src/main.tsx).
+  plugins: [preact({ prerender: { enabled: true, renderTarget: "#app" } })],
   test: {
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],

@@ -1,76 +1,52 @@
 import type { Experience } from "../../../i18n/types";
-import { Ink } from "../../common/Ink/Ink";
-import { InkLetters } from "../../common/InkLetters/InkLetters";
-import { InkWords } from "../../common/InkWords/InkWords";
-import { ScrambleText } from "../../common/ScrambleText/ScrambleText";
+import { Reveal } from "../../common/Reveal/Reveal";
 import styles from "./ExperienceItem.module.css";
+
+const POINT_STAGGER_MS = 70;
 
 interface ExperienceItemProps {
   experience: Experience;
-  /** Handwritten label shown at the idea stage. */
-  note: string;
 }
 
 /**
- * One job as a product sheet: period and place on the side, company, role,
- * summary and highlight points. Arrives as a mockup and ships as it scrolls in.
+ * One role: when and where in a side column that stays in view while the
+ * details scroll past, then the company, role, summary, highlights and stack.
  */
-export function ExperienceItem({ experience, note }: ExperienceItemProps) {
+export function ExperienceItem({ experience }: ExperienceItemProps) {
   return (
-    <article className={styles.item} data-ship data-stage-scope>
-      <div className={styles.aside}>
-        <p className={styles.period}>
-          <Ink>
-            <ScrambleText text={experience.period} />
-          </Ink>
-        </p>
-        <p className={styles.place}>
-          <Ink o={0.06}>
-            <ScrambleText text={experience.place} />
-          </Ink>
-        </p>
-        <span className={styles.progress} data-progress aria-hidden="true" />
-      </div>
-
-      <div className={styles.main} data-b={note} data-lines>
-        <h3 className={styles.company} data-vel="skew">
-          <InkLetters text={experience.company} o={0.02} />
-        </h3>
-        <p className={styles.role}>
-          <Ink o={0.1}>
-            <ScrambleText text={experience.role} />
-          </Ink>
-        </p>
-        <p className={styles.summary}>
-          <InkWords text={experience.summary} o={0.14} />
-        </p>
+    <article className={styles.item}>
+      <Reveal as="span" variant="rule" className={styles.rule} />
+      <Reveal className={styles.when}>
+        <p className={styles.period}>{experience.period}</p>
+        <p className={styles.place}>{experience.place}</p>
+      </Reveal>
+      <div className={styles.body}>
+        <Reveal as="h3" variant="mask" className={styles.company}>
+          {experience.company}
+        </Reveal>
+        <Reveal delay={100}>
+          <p className={styles.role}>{experience.role}</p>
+          <p className={styles.summary}>{experience.summary}</p>
+        </Reveal>
+        {experience.points.length > 0 && (
+          <ul className={styles.points}>
+            {experience.points.map((point, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: static per-experience list, order never changes; point.label/text are translated and unstable across languages.
+              <Reveal as="li" key={i} delay={(i % 2) * POINT_STAGGER_MS} className={styles.point}>
+                <h4 className={styles.pointLabel}>{point.label}</h4>
+                <p className={styles.pointText}>{point.text}</p>
+              </Reveal>
+            ))}
+          </ul>
+        )}
         {experience.tags.length > 0 && (
-          <ul className={styles.tags} data-o style={{ "--o": 0.18 }}>
+          <Reveal as="ul" className={styles.tags}>
             {experience.tags.map((tag) => (
               <li key={tag} className={styles.tag}>
                 {tag}
               </li>
             ))}
-          </ul>
-        )}
-        {experience.points.length > 0 && (
-          <div className={styles.points}>
-            {experience.points.map((point, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: static per-experience list, order never changes; point.label/text are translated and unstable across languages.
-              <div key={i} className={styles.point} data-o style={{ "--o": 0.2 + i * 0.07 }}>
-                <h4 className={styles.pointLabel}>
-                  <Ink o={0.2 + i * 0.07}>
-                    <ScrambleText text={point.label} />
-                  </Ink>
-                </h4>
-                <p className={styles.pointText}>
-                  <Ink o={0.24 + i * 0.07}>
-                    <ScrambleText text={point.text} />
-                  </Ink>
-                </p>
-              </div>
-            ))}
-          </div>
+          </Reveal>
         )}
       </div>
     </article>

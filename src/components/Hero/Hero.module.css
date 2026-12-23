@@ -1,0 +1,312 @@
+.hero {
+  --seam: 50%;
+  --portrait: clamp(150px, 21vw, 300px);
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: clamp(600px, 100svh, 940px);
+  overflow: hidden;
+  transition: grid-template-columns 900ms var(--ease-out);
+}
+
+.half {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: clamp(20px, 2.4vw, 34px) clamp(24px, 3.6vw, 56px) clamp(28px, 4vw, 60px);
+}
+
+.ai {
+  justify-content: flex-end;
+  align-items: flex-end;
+  text-align: right;
+  animation: wipeFromRight 1200ms var(--ease-in-out) both;
+}
+
+/* ---- identity (top of the paper half) ---- */
+
+.identity {
+  animation: settle 900ms var(--ease-out) 200ms both;
+}
+
+.name {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Laid over the ink half: it starts at the seam, so its links wrap instead of crossing it. */
+.navSlot {
+  position: absolute;
+  top: clamp(8px, 1.4vw, 22px);
+  right: clamp(24px, 3.6vw, 56px);
+  left: var(--seam);
+  display: flex;
+  justify-content: flex-end;
+  padding-left: 24px;
+  color: var(--color-paper);
+  transition: left 900ms var(--ease-out);
+  animation: settle 900ms var(--ease-out) 900ms both;
+}
+
+.foot {
+  display: none;
+}
+
+/* ---- the two statements ---- */
+
+.devTitle {
+  font-size: clamp(34px, 5vw, 88px);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+}
+
+.aiTitle {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(39px, 5.7vw, 100px);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+}
+
+/* One line per span: breaks are authored, so widening a half never reflows a title. */
+.line {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 0.06em 0.14em 0.16em;
+  margin: -0.06em -0.14em -0.16em;
+}
+
+.lineInner {
+  display: block;
+  animation: lineUp 1100ms var(--ease-out) both;
+}
+
+.sub {
+  max-width: 34ch;
+  margin-top: clamp(14px, 1.6vw, 24px);
+  font-size: clamp(14px, 1.15vw, 17px);
+  line-height: 1.5;
+  color: var(--muted);
+  animation: settle 900ms var(--ease-out) 800ms both;
+}
+
+.ai .sub {
+  margin-left: auto;
+}
+
+/* ---- portrait on the seam ---- */
+
+.portrait {
+  position: absolute;
+  top: 46%;
+  left: var(--seam);
+  width: var(--portrait);
+  height: var(--portrait);
+  translate: -50% -50%;
+  transition: left 900ms var(--ease-out);
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: clamp(4px, 0.5vw, 7px) solid var(--color-paper);
+  border-radius: 50%;
+  object-fit: cover;
+  /* The face sits a little above the middle of the photo; this puts it at the circle's centre. */
+  object-position: 50% 30%;
+  filter: grayscale(1) contrast(1.05);
+  animation: portraitIn 1200ms var(--ease-out) 500ms both;
+  transition: filter 600ms ease;
+}
+
+/* ---- pointing at a half widens it (mouse, wide screens only) ---- */
+
+@media (min-width: 1024px) and (hover: hover) {
+  .hero[data-focus="dev"] {
+    --seam: 54%;
+    grid-template-columns: 54fr 46fr;
+  }
+
+  .hero[data-focus="ai"] {
+    --seam: 46%;
+    grid-template-columns: 46fr 54fr;
+  }
+}
+
+@media (hover: hover) {
+  .portrait:hover .photo {
+    filter: grayscale(0) contrast(1);
+  }
+}
+
+/* ---- leaving the hero: the statements drift up, the portrait grows (scroll-linked) ---- */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .statement {
+      animation: driftUp linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+
+    .portrait {
+      animation: portraitScroll linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+/* ---- phones: the halves stack, the seam turns horizontal ---- */
+
+@media (max-width: 767px) {
+  .hero {
+    --portrait: clamp(112px, 33vw, 148px);
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+    min-height: max(100svh, 640px);
+  }
+
+  .half {
+    padding: 20px;
+  }
+
+  .dev {
+    padding-bottom: calc(var(--portrait) / 2 + 22px);
+  }
+
+  .ai {
+    justify-content: flex-start;
+    padding-top: calc(var(--portrait) / 2 + 22px);
+    animation-name: wipeFromBottom;
+  }
+
+  /* The nav sits over the ink half on desktop; on a phone it moves up beside the name. */
+  .navSlot {
+    top: 12px;
+    right: 14px;
+    left: auto;
+    padding-left: 0;
+    color: var(--color-ink);
+  }
+
+  .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    margin-top: auto;
+    padding-top: 24px;
+    font-size: 14px;
+    text-align: left;
+    color: var(--muted);
+    animation: settle 900ms var(--ease-out) 1000ms both;
+  }
+
+  .cv {
+    display: inline-flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 0 20px;
+    border-radius: 999px;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+
+  .devTitle {
+    font-size: clamp(34px, 10.6vw, 46px);
+  }
+
+  .aiTitle {
+    font-size: clamp(39px, 12vw, 52px);
+  }
+
+  .sub {
+    max-width: 30ch;
+    font-size: 14px;
+  }
+
+  .portrait {
+    top: 50%;
+  }
+}
+
+@keyframes wipeFromRight {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes wipeFromBottom {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes lineUp {
+  from {
+    transform: translateY(115%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes portraitIn {
+  from {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes driftUp {
+  to {
+    transform: translateY(-64px);
+    opacity: 0.2;
+  }
+}
+
+@keyframes portraitScroll {
+  to {
+    scale: 1.18;
+  }
+}

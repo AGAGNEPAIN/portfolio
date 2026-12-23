@@ -1,0 +1,61 @@
+/* No bottom padding: the next section is on the same paper and brings its own top space. */
+.section {
+  padding: var(--section-space) var(--gutter) 0;
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  gap: 32px clamp(24px, 4vw, 64px);
+  max-width: var(--max-width);
+  margin: 0 auto;
+}
+
+.facts {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding-top: 0.5em;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.pitch {
+  max-width: 26em;
+  font-size: clamp(23px, 2.9vw, 42px);
+  font-weight: 500;
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+}
+
+/* Scroll-linked: a word goes from faint to full ink as its line climbs the viewport. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .word {
+      animation: inkIn linear both;
+      animation-timeline: view();
+      animation-range: entry 80% cover 38%;
+    }
+  }
+}
+
+@keyframes inkIn {
+  from {
+    opacity: 0.16;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 767px) {
+  .inner {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .facts {
+    padding-top: 0;
+  }
+}

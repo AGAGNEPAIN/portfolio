@@ -1,67 +1,27 @@
-import { useEffect, useRef } from "preact/hooks";
+import styles from "./App.module.css";
+import { Companion } from "./components/Companion/Companion";
 import { ContactSection } from "./components/Contact/ContactSection/ContactSection";
 import { ExperiencesSection } from "./components/Experiences/ExperiencesSection/ExperiencesSection";
-import { Hero } from "./components/Hero/Hero/Hero";
-import { Nav } from "./components/Nav/Nav/Nav";
-import { RoughFilter } from "./components/Sketch/RoughFilter";
-import { StackSection } from "./components/Stack/StackSection/StackSection";
-import { StageCursor } from "./components/StageCursor/StageCursor";
-import { StageScrubber } from "./components/StageScrubber/StageScrubber";
-import { TechField } from "./components/TechField/TechField";
-import { useProximityLevels } from "./hooks/useProximityType/useProximityType";
-import { initScrollMotion, playIntro } from "./motion/motion";
-import { initStageScopes } from "./stage/stageStore";
-
-/** Longest we wait for web fonts before starting the opening sequence anyway. */
-const FONT_WAIT_MS = 900;
-
-/** Section titles and company names stretch toward the pointer (mouse only). */
-const ELASTIC = { selector: "[data-elastic]", reachPx: 190, touch: false };
-function liftLetter(letter: HTMLElement, level: number) {
-  letter.style.setProperty("--lift", level.toFixed(3));
-}
+import { Hero } from "./components/Hero/Hero";
+import { IntroSection } from "./components/Intro/IntroSection";
+import { StackSection } from "./components/Stack/StackSection";
+import { Thread } from "./components/Thread/Thread";
 
 export function App() {
-  const mainRef = useRef<HTMLElement>(null);
-  useProximityLevels(mainRef, liftLetter, ELASTIC);
-
-  useEffect(() => {
-    const stopScopes = initStageScopes();
-    let stopIntro = () => {};
-    let cancelled = false;
-    const start = () => {
-      if (cancelled) return;
-      cancelled = true;
-      stopIntro = playIntro();
-    };
-    const timeout = setTimeout(start, FONT_WAIT_MS);
-    document.fonts?.ready.then(start);
-    const stopScroll = initScrollMotion();
-
-    return () => {
-      cancelled = true;
-      clearTimeout(timeout);
-      stopIntro();
-      stopScroll();
-      stopScopes();
-    };
-  }, []);
-
   return (
     <>
-      <RoughFilter />
-      <div className="paper" data-stage-scope aria-hidden="true" />
-      <div className="stage-fx" data-stage-scope aria-hidden="true" />
-      <Nav />
-      <main ref={mainRef}>
+      {/* Positioned wrapper: the thread is laid over the whole page inside it. */}
+      <div className={styles.page}>
         <Hero />
-        <TechField />
-        <ExperiencesSection />
-        <StackSection />
+        <main>
+          <IntroSection />
+          <ExperiencesSection />
+          <StackSection />
+        </main>
         <ContactSection />
-      </main>
-      <StageScrubber />
-      <StageCursor />
+        <Thread />
+      </div>
+      <Companion />
     </>
   );
 }

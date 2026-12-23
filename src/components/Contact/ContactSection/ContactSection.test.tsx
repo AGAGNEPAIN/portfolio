@@ -1,55 +1,83 @@
-import { fireEvent, screen, waitFor } from "@testing-library/preact";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { TRANSLATIONS } from "../../../i18n/content";
-import { CONTACT_EMAIL, SOCIAL_LINKS } from "../../../lib/constants/constants";
-import { renderWithLang } from "../../../test/renderWithLang";
-import { paragraphWithText } from "../../../test/splitText";
+import { fireEvent, render, screen } from "@testing-library/preact";
+import { beforeEach, describe, expect, it } from "vitest";
+import { LanguageProvider, useLanguage } from "../../../i18n/LanguageContext";
+import { SOCIAL_LINKS } from "../../../lib/constants/constants";
 import { ContactSection } from "./ContactSection";
 
-describe("ContactSection", () => {
-  beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+});
 
-  it("shows the question, the sub-line and the footer meta", () => {
-    renderWithLang(<ContactSection />);
-    const fr = TRANSLATIONS.fr;
-    expect(screen.getByRole("heading", { level: 2, name: fr.contactTitle })).toBeInTheDocument();
-    expect(screen.getByText(paragraphWithText(fr.contactSub))).toBeInTheDocument();
-    expect(screen.getByText(fr.contactReply, { exact: false })).toBeInTheDocument();
-    expect(screen.getByText("© 2026 Antoine Gagnepain")).toBeInTheDocument();
-    expect(screen.getByText(fr.footerNote)).toBeInTheDocument();
+function LanguageSwitchButton() {
+  const { lang, setLang } = useLanguage();
+  return (
+    <button type="button" onClick={() => setLang(lang === "fr" ? "en" : "fr")}>
+      toggle
+    </button>
+  );
+}
+
+describe("ContactSection", () => {
+  it("renders the title, sub copy and availability for the current language", () => {
+    render(
+      <LanguageProvider>
+        <ContactSection />
+      </LanguageProvider>,
+    );
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
+      "Un produit à construire ?",
+    );
+    expect(
+      screen.getByText(/Disponible pour un poste de Senior, Lead ou Staff Engineer/),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Disponible")).toBeInTheDocument();
+    expect(screen.getByText("Réponse sous 24 h")).toBeInTheDocument();
   });
 
-  it("links to the French CV, LinkedIn and GitHub", () => {
-    renderWithLang(<ContactSection />);
-    const cv = screen.getByRole("link", { name: TRANSLATIONS.fr.cvLabel });
-    expect(cv.getAttribute("href")).toMatch(/Antoine-Gagnepain_CV_fr\.pdf$/);
-    expect(cv).toHaveAttribute("download", "Antoine Gagnepain - CV.pdf");
+  it("renders the CV link with the French href by default and swaps to English", () => {
+    render(
+      <LanguageProvider>
+        <LanguageSwitchButton />
+        <ContactSection />
+      </LanguageProvider>,
+    );
+    const cvLink = screen.getByRole("link", { name: "Télécharger le CV" });
+    expect(cvLink).toHaveAttribute("href", "/Antoine-Gagnepain_CV_fr.pdf");
+    expect(cvLink).toHaveAttribute("download");
 
-    const linkedin = screen.getByRole("link", { name: "LinkedIn" });
-    expect(linkedin).toHaveAttribute("href", SOCIAL_LINKS.linkedin);
-    expect(linkedin).toHaveAttribute("rel", "noreferrer noopener");
-    expect(screen.getByRole("link", { name: "GitHub" })).toHaveAttribute(
+    fireEvent.click(screen.getByRole("button", { name: "toggle" }));
+
+    expect(screen.getByRole("link", { name: "Download resume" })).toHaveAttribute(
       "href",
-      SOCIAL_LINKS.github,
+      "/Antoine-Gagnepain_CV_en.pdf",
     );
   });
 
-  it("serves the English resume when the language is English", () => {
-    localStorage.setItem("ag-lang", "en");
-    renderWithLang(<ContactSection />);
-    const cv = screen.getByRole("link", { name: TRANSLATIONS.en.cvLabel });
-    expect(cv.getAttribute("href")).toMatch(/Antoine-Gagnepain_CV_en\.pdf$/);
-    expect(cv).toHaveAttribute("download", "Antoine Gagnepain - Resume.pdf");
+  it("renders the LinkedIn and GitHub social links with correct hrefs", () => {
+    render(
+      <LanguageProvider>
+        <ContactSection />
+      </LanguageProvider>,
+    );
+    const linkedin = screen.getByRole("link", { name: "LinkedIn" });
+    expect(linkedin).toHaveAttribute("href", SOCIAL_LINKS.linkedin);
+    expect(linkedin).toHaveAttribute("target", "_blank");
+    expect(linkedin.getAttribute("rel")).toContain("noopener");
+
+    const github = screen.getByRole("link", { name: "GitHub" });
+    expect(github).toHaveAttribute("href", SOCIAL_LINKS.github);
+    expect(github).toHaveAttribute("target", "_blank");
+    expect(github.getAttribute("rel")).toContain("noopener");
   });
 
-  it("copies the email and confirms it", async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
-
-    renderWithLang(<ContactSection />);
-    fireEvent.click(screen.getByRole("button", { name: new RegExp(CONTACT_EMAIL) }));
-
-    expect(writeText).toHaveBeenCalledWith(CONTACT_EMAIL);
-    await waitFor(() => expect(screen.getByText(TRANSLATIONS.fr.copiedLabel)).toBeInTheDocument());
+  it("renders the copyright for the current year, the footer note and a way back up", () => {
+    render(
+      <LanguageProvider>
+        <ContactSection />
+      </LanguageProvider>,
+    );
+    expect(screen.getByText(`© ${new Date().getFullYear()} Antoine Gagnepain`)).toBeInTheDocument();
+    expect(screen.getByText("Conçu et développé avec Claude Code")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Retour en haut" })).toHaveAttribute("href", "#top");
   });
 });

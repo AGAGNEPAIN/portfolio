@@ -1,0 +1,35 @@
+/*
+ * White under `difference` blending: the thread comes out as ink on the paper
+ * sections and as paper on the ink ones, without knowing which it is crossing.
+ */
+.thread {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+
+.line {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.node,
+.tip {
+  fill: #fff;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  transition: transform 450ms var(--ease-out);
+}
+
+.node[data-on],
+.tip[data-on] {
+  transform: scale(1);
+}
